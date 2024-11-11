@@ -2,7 +2,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-function Login({ setTokenFn }) {
+function Login({ token, handleSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -15,9 +15,7 @@ function Login({ setTokenFn }) {
       password: password,
     })
     .then(function (response) {
-      localStorage.setItem('token', response.data.token);
-      setTokenFn(response.data.token);
-      navigate('/dashboard');
+      handleSuccess(response.data.token);
     })
     .catch(function (error) {
       alert(error.response.data.error);
