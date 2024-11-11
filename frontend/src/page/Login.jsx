@@ -24,7 +24,7 @@ function Login({ token, handleSuccess }) {
 
   return (
     <>
-      <h2>Login</h2>
+      <h2 className='font-bold'>Login</h2>
       Email:
       <input
         type="email"

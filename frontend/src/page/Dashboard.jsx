@@ -3,19 +3,35 @@ import axios from 'axios';
 
 const Dashboard = function ({ token }) {
 
+  const [store, setStore] = React.useState(null);
+
   const reallySetStore = (newStore) => {
     axios.put('http://localhost:5005/store', {
-      store: newStore,
+      store: newStore,  
     }, {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(function (response) {
-      setStore(response.data.store);
+      setStore(newStore);
     })
     .catch(function (error) {
       alert(error.response.data.error);
     });
   }
+
+  React.useEffect(() => {
+    if (token) {
+      axios.get('http://localhost:5005/store', {
+        headers: {Authorization: `Bearer ${token}`}
+      })
+      .then(function (response) {
+        setStore(response.data.store)
+      })
+      .catch(function (error) {
+        alert(error.response.data.error)
+      });
+    }
+  }), [token];
 
   const newDeck = () => {
     const newStore = { ...store };
