@@ -12,9 +12,9 @@ import Logout from './component/Logout';
 
 function App() {
 
-  	const [token, setToken] = useState(null);
+  const [token, setToken] = useState(null);
 	// const [store, setStore] = useState(null);
-  	const navigate = useNavigate();
+  const navigate = useNavigate();
 	const location = useLocation();
 
 	React.useEffect(() => {
@@ -51,30 +51,30 @@ function App() {
   return (
     <>
 			<div>
-					{token ? (
-					<>
-							<Link to="/dashboard">Dashboard</Link>
-					</>
-					) : (
-					<>
-							<Link to="/register">Register</Link>
-							&nbsp;&nbsp;
-							<Link to="/login">Login</Link>
-					</>
-					)}
+				{token ? (
+				<>
+					<Link to="/dashboard">Dashboard</Link>
+				</>
+				) : (
+				<>
+					<Link to="/register">Register</Link>
+					&nbsp;&nbsp;
+					<Link to="/login">Login</Link>
+				</>
+				)}
 			</div>
 			<Routes>
-					<Route path="/" element={<Navigate to="/register" />} />
-					<Route path="/dashboard" element={<Dashboard token={token} />} />
-					<Route path="/deck/:deckid" element={<Deck token={token} />} />
-					<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
-					<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />
+				<Route path="/" element={<Navigate to="/register" />} />
+				<Route path="/dashboard" element={<Dashboard token={token} />} />
+				<Route path="/deck/:deckid" element={<Deck token={token} />} />
+				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
+				<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />
 			</Routes>
 			{token && (
-					<>
-					<hr />
-					<Logout token={token} setToken={setToken} />
-					</>
+			<>
+				<hr />
+				<Logout token={token} setToken={setToken} />
+			</>
 			)}
     </>
   );
