@@ -7,7 +7,7 @@ import PresentationList from '../component/PresentationList';
 
 const Dashboard = function ({ token, store, setStore }) {
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
 
   const reallySetStore = (newStore) => {
     axios.put('http://localhost:5005/store', {
@@ -23,8 +23,8 @@ const Dashboard = function ({ token, store, setStore }) {
     });
   }
 
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
+  const handleOpenModal = () => setIsNewModalOpen(true);
+  const handleCloseModal = () => setIsNewModalOpen(false);
 
   const handleCreatePresentation = (presentationData) => {
     const updatedStore = {
@@ -45,7 +45,7 @@ const Dashboard = function ({ token, store, setStore }) {
         <Button variant="contained" color="primary" onClick={handleOpenModal}>New Presentation</Button>
 
         <PresentationModal
-          open={isModalOpen}
+          open={isNewModalOpen}
           onClose={handleCloseModal}
           onCreate={handleCreatePresentation}
         />

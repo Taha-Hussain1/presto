@@ -48,8 +48,8 @@ function App() {
 			</div>
 			<Routes>
 				<Route path="/" element={<Navigate to="/register" />} />
-				<Route path="/dashboard" element={<Dashboard token={token} store={store} setStore={setStore}/>} />
-				<Route path="/presentation/:presentationid" element={<Presentation token={token} />} />
+				<Route path="/dashboard" element={<Dashboard token={token} store={store} setStore={setStore} />} />
+				<Route path="/presentation/:presentationid" element={<Presentation token={token} store={store} setStore={setStore} />} />
 				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
 				<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />
 			</Routes>
