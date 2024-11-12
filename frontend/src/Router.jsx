@@ -35,8 +35,6 @@ function App() {
       });
     }  }, [token]);
 
-		console.log(store)
-
 	React.useEffect(() => {
 		if (token && ['/login', '/register'].includes(location.pathname)) navigate('/dashboard');
 		if (!token && !(['/login', '/register'].includes(location.pathname))) navigate('/login');

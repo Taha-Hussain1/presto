@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
+import { Modal, Box, Button, TextField } from '@mui/material';
+import presentationModal from '../components/presentationModal';
 
 const Dashboard = function ({ token, store, setStore }) {
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const reallySetStore = (newStore) => {
     axios.put('http://localhost:5005/store', {
@@ -17,22 +21,45 @@ const Dashboard = function ({ token, store, setStore }) {
     });
   }
 
-  const newDeck = () => {
-    const newStore = { ...store };
-    if (!('decks' in newStore)) {
-      newStore['decks'] = [];
-    }
-    newStore['decks'].push({
-      title: 'Hayden sucks',
-    });
-    reallySetStore(newStore);
-  }
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
-  return <>
-      ALL YOUR STUFF! <br />
-			<button onClick={newDeck}>New Deck</button>
-			{store ? JSON.stringify(store) : 'Loading...'}
-    </>;
+  const handleCreatePresentation = (presentationData) => {
+    const updatedStore = {
+      ...store,
+      presentations: [
+        ...(store.presentations || []),
+        presentationData,
+      ],
+    };
+    reallySetStore(updatedStore);
+  };
+
+  return ( 
+    <>
+      <h1>Dashboard</h1>
+      <Button variant="contained" color="primary" onClick={handleOpenModal}>New Presentation</Button>
+
+      <presentationModal
+        open={isModalOpen}
+        onClose={handleCloseModal}
+        onCreate={handleCreatePresentation}
+      />
+
+      {/* <br /> ALL YOUR STUFF! <br /> */}
+			{/* <button onClick={newDeck}>New Deck</button> */}
+			{/* {store ? JSON.stringify(store) : 'Loading...'} */}
+      {store?.presentations?.map((presentation, index) => (
+        <div key={index}>
+          <h3>{presentation.name}</h3>
+          <p>{presentation.description}</p>
+          {presentation.thumbnail && <img src={presentation.thumbnail} alt={`${presentation.name} thumbnail`} style={{ width: '100px', height: 'auto' }} />}
+        </div>
+      ))}
+
+
+    </>
+  );
 
 };
 
