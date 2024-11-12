@@ -12,16 +12,10 @@ import Logout from './component/Logout';
 
 function App() {
 
-  const [token, setToken] = useState(null);
-	// const [store, setStore] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+	const [store, setStore] = useState(null);
   const navigate = useNavigate();
 	const location = useLocation();
-
-	React.useEffect(() => {
-		if (token != null) {
-			setToken(localStorage.getItem('token'))
-		}
-	}, [])
 
 	const handleNewToken = (newToken) => {
 		localStorage.setItem('token', newToken);
@@ -29,18 +23,20 @@ function App() {
 		navigate('/dashboard')
 	}
 
-//   useEffect(() => {
-//     if (token) {
-//       axios.get('http://localhost:5005/store', {
-//         headers: { Authorization: `Bearer ${token}` }
-//       })
-//       .then(response => {
-//         setStore(response.data.store);
-//       })
-//       .catch(error => {
-//         alert(error.response.data.error);
-//       });
-//     }  }, [token]);
+  useEffect(() => {
+    if (token) {
+      axios.get('http://localhost:5005/store', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(response => {
+        setStore(response.data.store);
+      })
+      .catch(error => {
+        alert(error.response.data.error);
+      });
+    }  }, [token]);
+
+		console.log(store)
 
 	React.useEffect(() => {
 		if (token && ['/login', '/register'].includes(location.pathname)) navigate('/dashboard');
@@ -65,7 +61,7 @@ function App() {
 			</div>
 			<Routes>
 				<Route path="/" element={<Navigate to="/register" />} />
-				<Route path="/dashboard" element={<Dashboard token={token} />} />
+				<Route path="/dashboard" element={<Dashboard token={token} store={store} setStore={setStore}/>} />
 				<Route path="/deck/:deckid" element={<Deck token={token} />} />
 				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
 				<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />

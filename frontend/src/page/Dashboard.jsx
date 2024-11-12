@@ -1,9 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 
-const Dashboard = function ({ token }) {
-
-  const [store, setStore] = React.useState(null);
+const Dashboard = function ({ token, store, setStore }) {
 
   const reallySetStore = (newStore) => {
     axios.put('http://localhost:5005/store', {
@@ -18,20 +16,6 @@ const Dashboard = function ({ token }) {
       alert(error.response.data.error);
     });
   }
-
-  React.useEffect(() => {
-    if (token) {
-      axios.get('http://localhost:5005/store', {
-        headers: {Authorization: `Bearer ${token}`}
-      })
-      .then(function (response) {
-        setStore(response.data.store)
-      })
-      .catch(function (error) {
-        alert(error.response.data.error)
-      });
-    }
-  }), [token];
 
   const newDeck = () => {
     const newStore = { ...store };
