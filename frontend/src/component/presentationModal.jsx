@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Box, Button, TextField } from '@mui/material';
 import { modalBoxStyle, textFieldStyle } from '../style/dashboardStyles';
+import { v4 } from 'uuid';
 
 const defaultThumbnail = 'https://www.contentviewspro.com/wp-content/uploads/2017/07/default_image.png';
 
@@ -28,10 +29,16 @@ const presentationModal = ({ open, onClose, onCreate }) => {
   };
 
   const handleCreatePresentation = () => {
+    if (!newPresentation.name.trim()) {
+      alert("The Name field is required.");
+      return;
+    }
+
     const presentationData = {
       ...newPresentation,
       slides: [{}],
       thumbnail: newPresentation.thumbnail || defaultThumbnail,
+      id: v4 (),
     };
     
     onCreate(presentationData); 

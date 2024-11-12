@@ -7,7 +7,7 @@ const Deck = function ({ token }) {
 
   return (
     <>
-      Hello {params.deckid}
+      Hello {params.presentationid}
     </>
   );
 };

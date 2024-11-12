@@ -6,7 +6,7 @@ import './App.css'
 import Register from './page/Register';
 import Login from './page/Login';
 import Dashboard from './page/Dashboard';
-import Deck from './page/Deck';
+import Presentation from './page/Presentation';
 import Nav from './component/Nav';
 
 function App() {
@@ -49,7 +49,7 @@ function App() {
 			<Routes>
 				<Route path="/" element={<Navigate to="/register" />} />
 				<Route path="/dashboard" element={<Dashboard token={token} store={store} setStore={setStore}/>} />
-				<Route path="/deck/:deckid" element={<Deck token={token} />} />
+				<Route path="/presentation/:presentationid" element={<Presentation token={token} />} />
 				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
 				<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />
 			</Routes>
