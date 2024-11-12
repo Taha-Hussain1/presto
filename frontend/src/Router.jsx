@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
 import axios from 'axios';
 import { BrowserRouter, Navigate, useLocation, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import './App.css'
 
 import Register from './page/Register';
 import Login from './page/Login';
 import Dashboard from './page/Dashboard';
 import Deck from './page/Deck';
-import Logout from './component/Logout';
+import Nav from './component/Nav';
 
 function App() {
 
@@ -47,17 +46,7 @@ function App() {
   return (
     <>
 			<div>
-				{token ? (
-				<>
-					<Link to="/dashboard">Dashboard</Link>
-				</>
-				) : (
-				<>
-					<Link to="/register">Register</Link>
-					&nbsp;&nbsp;
-					<Link to="/login">Login</Link>
-				</>
-				)}
+        <Nav token={token} setToken={setToken}></Nav>
 			</div>
 			<Routes>
 				<Route path="/" element={<Navigate to="/register" />} />
@@ -66,12 +55,6 @@ function App() {
 				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
 				<Route path="/login" element={<Login token={setToken} handleSuccess={handleNewToken} />} />
 			</Routes>
-			{token && (
-			<>
-				<hr />
-				<Logout token={token} setToken={setToken} />
-			</>
-			)}
     </>
   );
 }
