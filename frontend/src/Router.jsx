@@ -36,8 +36,8 @@ function App() {
     }  }, [token]);
 
 	React.useEffect(() => {
-		if (token && ['/login', '/register'].includes(location.pathname)) navigate('/dashboard');
 		if (!token && !(['/login', '/register'].includes(location.pathname))) navigate('/login');
+    if (token && ['/login', '/register'].includes(location.pathname)) navigate('/dashboard');
 	}, [token, location.pathname])
 
   
