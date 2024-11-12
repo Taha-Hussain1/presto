@@ -18,16 +18,20 @@ const presentationModal = ({ open, onClose, onCreate }) => {
 
   const handleFileChange = (input) => {
     const file = input.target.files[0];
-    setNewPresentation((prev) => ({ ...prev, thumbnail: file }));
+    if (file) {
+      const reader = new FileReader();
+      reader.readAsDataURL(file); 
+      reader.onloadend = () => {
+        setNewPresentation((prev) => ({ ...prev, thumbnail: reader.result }));
+      };
+    }
   };
 
   const handleCreatePresentation = () => {
     const presentationData = {
       ...newPresentation,
       slides: [{}],
-      thumbnail: newPresentation.thumbnail 
-        ? URL.createObjectURL(newPresentation.thumbnail) 
-        : defaultThumbnail,
+      thumbnail: newPresentation.thumbnail || defaultThumbnail,
     };
     
     onCreate(presentationData); 

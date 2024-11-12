@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Modal, Box, Button, TextField } from '@mui/material';
-import presentationModal from '../components/presentationModal';
+import PresentationModal from '../component/presentationModal';
 
 const Dashboard = function ({ token, store, setStore }) {
 
@@ -40,7 +40,7 @@ const Dashboard = function ({ token, store, setStore }) {
       <h1>Dashboard</h1>
       <Button variant="contained" color="primary" onClick={handleOpenModal}>New Presentation</Button>
 
-      <presentationModal
+      <PresentationModal
         open={isModalOpen}
         onClose={handleCloseModal}
         onCreate={handleCreatePresentation}
