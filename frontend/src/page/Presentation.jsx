@@ -9,18 +9,16 @@ import CurrentSlide from '../component/CurrentSlide';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
-  const navigate = useNavigate();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-
+  
   const presentation = store?.presentations?.find(p => p.id === presentationid);
-
+  
+  const navigate = useNavigate();
   const handleBack = () => { navigate('/dashboard'); };
-
   const handleOpenDeleteDialog = () => setIsDeleteModalOpen(true);
   const handleCloseDeleteDialog = () => setIsDeleteModalOpen(false);
-
   const handleOpenEditModal = () => setIsEditModalOpen(true);
   const handleCloseEditModal = () => setIsEditModalOpen(false);
 
@@ -89,10 +87,10 @@ const Presentation = function ({ token, store, setStore }) {
         onConfirm={handleDeletePresentation}
       />
 
-      <div style={styles.container}>
-        <div style={styles.header}>
-          <h2 style={styles.title}>{presentation.name}</h2>
-          <IconButton onClick={handleOpenEditModal}>
+      <div className="flex flex-col items-center w-full pt-5">
+        <div className="flex items-center justify-center w-full py-5 border-b border-gray-300 mb-5">
+          <h2 className="text-2xl font-bold text-gray-800">{presentation.name}</h2>
+          <IconButton onClick={handleOpenEditModal} className="ml-2">
             <EditIcon />
           </IconButton>
         </div>
@@ -115,33 +113,14 @@ const Presentation = function ({ token, store, setStore }) {
         Add Slide
       </Button>
 
-      <CurrentSlide presentation={presentation} currentSlideIndex={currentSlideIndex} setCurrentSlideIndex={setCurrentSlideIndex}></CurrentSlide>
-
-
+      <CurrentSlide 
+        presentation={presentation} 
+        currentSlideIndex={currentSlideIndex} 
+        setCurrentSlideIndex={setCurrentSlideIndex}
+      />
     </div>
   );
 };
 
-const styles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    paddingTop: '20px',
-  },
-  header: {
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    padding: '20px 0',
-    borderBottom: '1px solid #ddd',
-    marginBottom: '20px',
-  },
-  title: {
-    fontSize: '2em',
-    fontWeight: 'bold',
-    color: '#333',
-  },
-};
 
 export default Presentation;
