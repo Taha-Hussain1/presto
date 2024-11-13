@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Logout from './Logout';
 
-function Nav ({ token, setToken }) {
+function Nav ({ token, setToken, setStore }) {
   return (
     <header className="flex justify-between items-center bg-blue-400">
       <ul className="flex items-center gap-12 font-semibold text-base">
@@ -11,7 +11,7 @@ function Nav ({ token, setToken }) {
               <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer">Dashboard</li>
             </Link>
             <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer">
-              <Logout token={token} setToken={setToken} className="block w-full h-full" />
+              <Logout token={token} setToken={setToken} setStore={setStore} className="block w-full h-full" />
             </li>
           </>
         ) : (

@@ -7,17 +7,23 @@ import AuthContainer from '../component/AuthContainer';
 function Login({ token, handleSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false); 
 
-  const login = () => {
+
+  const login = (e) => {
+    e.preventDefault();
+    setLoading(true);
     axios.post('http://localhost:5005/admin/auth/login', {
       email: email,
       password: password,
     })
     .then(function (response) {
       handleSuccess(response.data.token);
+      setLoading(false);
     })
     .catch(function (error) {
       alert(error.response.data.error);
+      setLoading(false);
     });
   }
 
@@ -45,8 +51,8 @@ function Login({ token, handleSuccess }) {
               placeholder="Enter your password"
             />
           </div>
-          <AuthButton type="submit">
-            Login
+          <AuthButton type="submit" disabled = {loading}>
+            {loading ? 'Logging in...' : 'Login'}
           </AuthButton>
         </form>
       </AuthContainer>
