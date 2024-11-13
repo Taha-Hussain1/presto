@@ -42,9 +42,9 @@ function App() {
 
   
   return (
-    <>
+    <> 
 			<div>
-        <Nav token={token} setToken={setToken} setStore={setStore}></Nav>
+        <Nav token={token} setToken={setToken} setStore={setStore} />
 			</div>
 			<Routes>
 				<Route path="/" element={<Navigate to="/register" />} />

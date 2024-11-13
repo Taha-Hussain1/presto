@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Button } from '@mui/material';
+import { Button, TextField } from '@mui/material';
 
-function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide }) {
+function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide }) {
   const handleNextSlide = () => {
     if (currentSlideIndex < presentation.slides.length - 1) {
       setCurrentSlideIndex(currentSlideIndex + 1);
@@ -29,8 +29,8 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
   }, [currentSlideIndex, presentation.slides.length]);
 
   return (
-    <div className="mt-6 w-full flex flex-col items-center">
-      <div className="w-3/4 h-80 flex items-center justify-center bg-gray-100 border border-gray-300 rounded-md shadow-md">
+    <div className="mt-6 w-full h-screen flex flex-col items-center">
+      <div className="w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
         <p className="text-xl">Slide {currentSlideIndex + 1}</p>
       </div>
 
@@ -54,11 +54,21 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
         <Button
           variant="contained"
+          color="primary"
+          onClick={handleAddSlide}
+          className="mt-4"
+        >
+          Add Slide
+        </Button>
+
+        <Button
+          variant="contained"
           color="secondary"
           onClick={handleDeleteSlide}
         >
           Delete Slide
         </Button>
+
       </div>
     </div>
   )

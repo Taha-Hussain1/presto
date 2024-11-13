@@ -94,53 +94,51 @@ const Presentation = function ({ token, store, setStore }) {
 
   if (!presentation) return <p>Presentation not found.</p>;
   return (
-    <div>
-      <Button variant="contained" color="primary" onClick={handleBack}>
-        Back
-      </Button>
-
-      <Button variant="outlined" color="secondary" onClick={handleOpenDeleteDialog}>
-        Delete Presentation
-      </Button>
-
-      <DeletePresentationModal
-        open={isDeleteModalOpen}
-        onClose={handleCloseDeleteDialog}
-        onConfirm={handleDeletePresentation}
-      />
-
+    <div className="flex flex-col h-screen">
       <div className="flex flex-col items-center w-full pt-5">
-        <div className="flex items-center justify-center w-full py-5 border-b border-gray-300 mb-5">
+        <div className="flex items-center justify-center w-full py-5 border-b border-gray-300">
           <h2 className="text-2xl font-bold text-gray-800">{presentation.name}</h2>
           <IconButton onClick={handleOpenEditModal} className="ml-2">
             <EditIcon />
           </IconButton>
+          <Button variant="contained" color="primary" onClick={handleBack}>
+            Back
+          </Button>
+
+          <Button variant="outlined" color="secondary" onClick={handleOpenDeleteDialog}>
+            Delete Presentation
+          </Button>
+
+          <DeletePresentationModal
+            open={isDeleteModalOpen}
+            onClose={handleCloseDeleteDialog}
+            onConfirm={handleDeletePresentation}
+          />
+          <EditPresentationModal
+            open={isEditModalOpen}
+            onClose={handleCloseEditModal}
+            onSave={handleSaveChanges}
+            initialTitle={presentation.name}
+            initialThumbnail={presentation.thumbnail}
+          />
         </div>
       </div>
 
-      <EditPresentationModal
-        open={isEditModalOpen}
-        onClose={handleCloseEditModal}
-        onSave={handleSaveChanges}
-        initialTitle={presentation.name}
-        initialThumbnail={presentation.thumbnail}
-      />
 
-      <Button
-        variant="contained"
-        color="primary"
-        onClick={handleAddSlide}
-        className="mt-4"
-      >
-        Add Slide
-      </Button>
-
-      <CurrentSlide 
-        presentation={presentation} 
-        currentSlideIndex={currentSlideIndex} 
-        setCurrentSlideIndex={setCurrentSlideIndex}
-        handleDeleteSlide={handleDeleteSlide}
-      />
+      <div className="flex flex-1 overflow-hidden bg-gray-100">
+        <div className="bg-gray-800 w-1/5 h-screen text-white flex flex-col p-4 space-y-4">
+          <h2 className="text-2xl font-bold mb-4">Menu</h2>
+        </div>
+        <div className="flex-grow w-4/5">
+          <CurrentSlide 
+            presentation={presentation} 
+            currentSlideIndex={currentSlideIndex} 
+            setCurrentSlideIndex={setCurrentSlideIndex}
+            handleDeleteSlide={handleDeleteSlide}
+            handleAddSlide={handleAddSlide}
+          />
+        </div>
+      </div>
     </div>
   );
 };

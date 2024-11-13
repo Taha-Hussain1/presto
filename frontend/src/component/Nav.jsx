@@ -1,7 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Logout from './Logout';
 
 function Nav ({ token, setToken, setStore }) {
+  const location = useLocation();
+  // Dont display Navbar on presentation slides
+  if (location.pathname.includes('/presentation')) {
+    return null;
+  }
+
   return (
     <header className="flex justify-between items-center bg-blue-400">
       <ul className="flex items-center gap-12 font-semibold text-base">
