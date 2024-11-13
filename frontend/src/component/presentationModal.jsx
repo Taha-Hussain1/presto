@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Modal, Box, Button, TextField } from '@mui/material';
-import { modalBoxStyle, textFieldStyle } from '../style/dashboardStyles';
 import { v4 } from 'uuid';
 
 const defaultThumbnail = 'https://www.contentviewspro.com/wp-content/uploads/2017/07/default_image.png';
 
-const presentationModal = ({ open, onClose, onCreate }) => {
+const PresentationModal = ({ open, onClose, onCreate }) => {
   const [newPresentation, setNewPresentation] = useState({
     name: '',
     description: '',
@@ -38,7 +37,7 @@ const presentationModal = ({ open, onClose, onCreate }) => {
       ...newPresentation,
       slides: [{}],
       thumbnail: newPresentation.thumbnail || defaultThumbnail,
-      id: v4 (),
+      id: v4(),
     };
     
     onCreate(presentationData); 
@@ -48,15 +47,16 @@ const presentationModal = ({ open, onClose, onCreate }) => {
 
   return (
     <Modal open={open} onClose={onClose}>
-      <Box sx={modalBoxStyle}>
-        <h2>Create New Presentation</h2>
+      <Box className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 bg-white shadow-lg p-6 rounded-lg">
+        <h2 className="text-xl font-semibold mb-4">Create New Presentation</h2>
+        
         <TextField
           label="Name"
           variant="outlined"
           name="name"
           value={newPresentation.name}
           onChange={handleInputChange}
-          sx={textFieldStyle}
+          className="mb-4 w-full"
         />
         <TextField
           label="Description"
@@ -64,15 +64,21 @@ const presentationModal = ({ open, onClose, onCreate }) => {
           name="description"
           value={newPresentation.description}
           onChange={handleInputChange}
-          sx={textFieldStyle}
+          className="mb-4 w-full"
         />
 
-        <div style={styles.thumbnailContainer}>
-          <h3>Thumbnail Preview</h3>
+        <div className="mb-4 text-center">
+          <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>
           {newPresentation.thumbnail ? (
-            <img src={newPresentation.thumbnail} alt="Thumbnail Preview" style={styles.thumbnailPreview} />
+            <img 
+              src={newPresentation.thumbnail} 
+              alt="Thumbnail Preview" 
+              className="w-full max-w-xs h-36 object-cover rounded-md" 
+            />
           ) : (
-            <div style={styles.noThumbnail}>No Thumbnail Available</div>
+            <div className="w-full max-w-xs h-36 flex items-center justify-center bg-gray-300 text-gray-600 rounded-md">
+              No Thumbnail Available
+            </div>
           )}
         </div>
 
@@ -80,42 +86,20 @@ const presentationModal = ({ open, onClose, onCreate }) => {
           type="file"
           accept="image/*"
           onChange={handleFileChange}
-          style={{ marginBottom: '16px', width: '100%' }}
+          className="mb-4 w-full"
         />
-        <Button variant="contained" color="primary" onClick={handleCreatePresentation}>
-          Create
-        </Button>
-        <Button variant="text" onClick={onClose}>
-          Cancel
-        </Button>
+        
+        <div className="flex space-x-4">
+          <Button variant="contained" color="primary" onClick={handleCreatePresentation}>
+            Create
+          </Button>
+          <Button variant="text" onClick={onClose}>
+            Cancel
+          </Button>
+        </div>
       </Box>
     </Modal>
   );
 };
 
-const styles = {
-  thumbnailContainer: {
-    marginBottom: '16px',
-    textAlign: 'center',
-  },
-  thumbnailPreview: {
-    width: '100%',
-    maxWidth: '200px',
-    maxHeight: '150px',
-    objectFit: 'cover',
-    borderRadius: '8px',
-  },
-  noThumbnail: {
-    width: '100%',
-    maxWidth: '200px',
-    height: '150px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ddd',
-    color: '#666',
-    borderRadius: '8px',
-  },
-};
-
-export default presentationModal;
+export default PresentationModal;
