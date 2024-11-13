@@ -5,13 +5,14 @@ import { Button, IconButton } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeletePresentationModal from '../component/DeletePresentationModal';
 import EditPresentationModal from '../component/EditPresentationModal';
-
+import CurrentSlide from '../component/CurrentSlide';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
   const navigate = useNavigate();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
   const presentation = store?.presentations?.find(p => p.id === presentationid);
 
@@ -59,8 +60,19 @@ const Presentation = function ({ token, store, setStore }) {
     handleCloseEditModal();
   };
 
-  if (!presentation) return <p>Presentation not found.</p>;
+  const handleAddSlide = () => {
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map(p =>
+        p.id === presentationid ? { ...p, slides: [...p.slides, {}] } : p
+      ),
+    };
 
+    reallySetStore(updatedStore);
+  };
+
+
+  if (!presentation) return <p>Presentation not found.</p>;
   return (
     <div>
       <Button variant="contained" color="primary" onClick={handleBack}>
@@ -93,6 +105,18 @@ const Presentation = function ({ token, store, setStore }) {
         initialTitle={presentation.name}
         initialThumbnail={presentation.thumbnail}
       />
+
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={handleAddSlide}
+        className="mt-4"
+      >
+        Add Slide
+      </Button>
+
+      <CurrentSlide presentation={presentation} currentSlideIndex={currentSlideIndex} setCurrentSlideIndex={setCurrentSlideIndex}></CurrentSlide>
+
 
     </div>
   );
