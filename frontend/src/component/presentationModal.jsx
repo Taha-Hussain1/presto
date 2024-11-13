@@ -9,7 +9,7 @@ const presentationModal = ({ open, onClose, onCreate }) => {
   const [newPresentation, setNewPresentation] = useState({
     name: '',
     description: '',
-    thumbnail: null,
+    thumbnail: defaultThumbnail,
   });
 
   const handleInputChange = (input) => {
@@ -66,6 +66,16 @@ const presentationModal = ({ open, onClose, onCreate }) => {
           onChange={handleInputChange}
           sx={textFieldStyle}
         />
+
+        <div style={styles.thumbnailContainer}>
+          <h3>Thumbnail Preview</h3>
+          {newPresentation.thumbnail ? (
+            <img src={newPresentation.thumbnail} alt="Thumbnail Preview" style={styles.thumbnailPreview} />
+          ) : (
+            <div style={styles.noThumbnail}>No Thumbnail Available</div>
+          )}
+        </div>
+
         <input
           type="file"
           accept="image/*"
@@ -81,6 +91,31 @@ const presentationModal = ({ open, onClose, onCreate }) => {
       </Box>
     </Modal>
   );
+};
+
+const styles = {
+  thumbnailContainer: {
+    marginBottom: '16px',
+    textAlign: 'center',
+  },
+  thumbnailPreview: {
+    width: '100%',
+    maxWidth: '200px',
+    maxHeight: '150px',
+    objectFit: 'cover',
+    borderRadius: '8px',
+  },
+  noThumbnail: {
+    width: '100%',
+    maxWidth: '200px',
+    height: '150px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ddd',
+    color: '#666',
+    borderRadius: '8px',
+  },
 };
 
 export default presentationModal;
