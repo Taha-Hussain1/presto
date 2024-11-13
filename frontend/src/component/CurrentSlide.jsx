@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Button } from '@mui/material';
 
-function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex }) {
+function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide }) {
   const handleNextSlide = () => {
     if (currentSlideIndex < presentation.slides.length - 1) {
       setCurrentSlideIndex(currentSlideIndex + 1);
@@ -50,6 +50,14 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex })
           disabled={currentSlideIndex === presentation.slides.length - 1}
         >
           Next
+        </Button>
+
+        <Button
+          variant="contained"
+          color="secondary"
+          onClick={handleDeleteSlide}
+        >
+          Delete Slide
         </Button>
       </div>
     </div>

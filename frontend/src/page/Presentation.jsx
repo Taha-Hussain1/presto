@@ -12,7 +12,7 @@ const Presentation = function ({ token, store, setStore }) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  
+
   const presentation = store?.presentations?.find(p => p.id === presentationid);
   
   const navigate = useNavigate();
@@ -69,6 +69,28 @@ const Presentation = function ({ token, store, setStore }) {
     reallySetStore(updatedStore);
   };
 
+  const handleDeleteSlide = () => {
+    if (presentation.slides.length > 1) {
+      const updatedStore = {
+        ...store,
+        presentations: store.presentations.map(p => 
+          p.id === presentationid 
+            ? { ...p, slides: p.slides.filter((_, index) => index !== currentSlideIndex) } : p
+        ),
+      };
+      setCurrentSlideIndex((prevIndex) =>
+        prevIndex === updatedStore.presentations.find(p => p.id === presentationid).slides.length
+          ? prevIndex - 1
+          : prevIndex
+      );
+    
+
+      reallySetStore(updatedStore);
+    } else {
+      alert("A presentation must have at least one slide.");
+    }
+  }
+
 
   if (!presentation) return <p>Presentation not found.</p>;
   return (
@@ -117,6 +139,7 @@ const Presentation = function ({ token, store, setStore }) {
         presentation={presentation} 
         currentSlideIndex={currentSlideIndex} 
         setCurrentSlideIndex={setCurrentSlideIndex}
+        handleDeleteSlide={handleDeleteSlide}
       />
     </div>
   );
