@@ -52,7 +52,35 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
           onContextMenu={handleContextMenu}
         />
       );
-
+    
+    case 'video':
+      return (
+        <div
+          style={{
+            border: '5px solid lightblue', // Border for edit indication
+            boxSizing: 'border-box',         // Ensures the border doesn’t alter the size
+            width: `${element.width}%`,
+            height: `${element.height}%`,
+            position: 'absolute',
+            top: `${element.y}%`,
+            left: `${element.x}%`,
+            zIndex: index
+          }}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+        >
+          <iframe
+            src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
+            style={{
+              ...commonStyle,
+              width: '100%',  
+              height: '100%',        
+            }}
+            allow="autoplay; encrypted-media"
+            allowFullScreen          
+          />
+        </div>
+      )
     default:
       return null;
   }

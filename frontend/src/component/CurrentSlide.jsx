@@ -4,7 +4,7 @@ import RenderElement from './RenderElement';
 
 function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, 
                         setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
-                        setIsImageModalOpen, setImageProps, setEditingImageIndex }) {
+                        setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex }) {
 
   
   const slide = presentation.slides[currentSlideIndex]
@@ -37,8 +37,6 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
 
   const handleOpenEditTextBoxModal = (index) => {
-    console.log(slide)
-    console.log(index)
     const selectedTextBox = slide.elements[index];
     setTextBoxProps({
       width: selectedTextBox.width,
@@ -68,12 +66,28 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
     setIsImageModalOpen(true);
   }
 
+  const handleOpenEditVideoModal = (index) => {
+    const selectedVideo = slide.elements[index];
+    setVideoProps({
+      width: selectedVideo.width,
+      height: selectedVideo.height,
+      url: selectedVideo.url,
+      autoplay: selectedVideo.autoplay,
+      x: selectedVideo.x || 0,
+      y: selectedVideo.y || 0    
+    })
+    setEditingVideoIndex(index);
+    setIsVideoModalOpen(true);
+
+  }
+
   const handleEditModal = (index, type) => {
-    console.log(type)
     if (type === 'textBox') {
       handleOpenEditTextBoxModal(index)
     } else if (type === 'image') {
       handleOpenEditImageModal(index)
+    } else if (type === 'video') {
+      handleOpenEditVideoModal(index)
     }
   }
 

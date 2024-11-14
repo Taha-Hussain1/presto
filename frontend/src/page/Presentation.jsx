@@ -9,6 +9,7 @@ import CurrentSlide from '../component/CurrentSlide';
 import TextBoxModal from '../component/TextBoxModal';
 import PresentationSideBar from '../component/PresentationSideBar';
 import ImageModel from '../component/ImageModal';
+import VideoModal from '../component/VideoModal';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
@@ -38,6 +39,17 @@ const Presentation = function ({ token, store, setStore }) {
     type: 'image'
   });
   const [editingImageIndex, setEditingImageIndex] = useState(null);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [videoProps, setVideoProps] = useState({
+    width: 50,
+    height: 50,
+    url: '',
+    autoplay: false,
+    x: 0,
+    y: 0,
+    type: 'video'
+  });
+  const [editingVideoIndex, setEditingVideoIndex] = useState(null);
 
   const presentation = store?.presentations?.find(p => p.id === presentationid);
 
@@ -118,29 +130,6 @@ const Presentation = function ({ token, store, setStore }) {
     }
   }
 
-  // const handleAddElement = (newElement) => {
-  //   const updatedSlide = {
-  //     ...presentation.slides[currentSlideIndex],
-  //     elements: [...(presentation.slides[currentSlideIndex].elements || []), newElement],
-  //   };
-    
-  //   const updatedPresentation = {
-  //     ...presentation,
-  //     slides: presentation.slides.map((s, idx) => (idx === currentSlideIndex ? updatedSlide : s)),
-  //   };
-
-  //   const updatedStore = {
-  //     ...store,
-  //     presentations: store.presentations.map((p) =>
-  //       p.id === presentationid ? updatedPresentation : p
-  //     ),
-  //   };
-  //   console.log(newElement.type)
-  //   reallySetStore(updatedStore);
-  //   if (newElement.type === 'textBox') setIsTextBoxModalOpen(false);
-  //   else if (newElement.type === 'image') setIsImageModalOpen(false);
-  // };
-
   const handleAddElement = (newElement) => {
     const updatedSlide = {
       ...presentation.slides[currentSlideIndex],
@@ -171,8 +160,18 @@ const Presentation = function ({ token, store, setStore }) {
 
   const handleSaveElement = (updatedProps) => {
     const slide = presentation.slides[currentSlideIndex];
+
+    let targetIndex = 0
+    if (updatedProps.type === 'textBox') {
+      targetIndex = editingIndex
+    } else if (updatedProps.type === 'image') {
+      targetIndex = editingImageIndex
+    } else if (updatedProps.type === 'video') {
+      targetIndex = editingVideoIndex
+    }
+
     const updatedElements = slide.elements.map((el, idx) =>
-      idx === editingIndex ? { ...el, ...updatedProps } : el
+      idx === targetIndex ? { ...el, ...updatedProps } : el
     );
   
     const updatedSlide = { ...slide, elements: updatedElements };
@@ -215,7 +214,14 @@ const Presentation = function ({ token, store, setStore }) {
     reallySetStore(updatedStore);
   };
 
-  if (!presentation) return <p>Presentation not found.</p>;
+  if (!presentation) return ( 
+    <>
+      <p>Presentation not found.</p>
+      <Button variant="contained" color="primary" onClick={handleBack}>
+        Back
+      </Button>
+    </>
+  )
   return (
     <div className="flex flex-col h-screen">
       <div className="flex flex-col items-center w-full pt-5">
@@ -256,6 +262,9 @@ const Presentation = function ({ token, store, setStore }) {
           setIsImageModalOpen={setIsImageModalOpen}
           setImageProps={setImageProps}
           setEditingImageIndex={setEditingImageIndex}
+          setIsVideoModalOpen={setIsVideoModalOpen}
+          setVideoProps={setVideoProps}
+          setEditingVideoIndex={setEditingVideoIndex}
         />
         <TextBoxModal
           open={isTextBoxModalOpen}
@@ -272,6 +281,14 @@ const Presentation = function ({ token, store, setStore }) {
           imageProps={imageProps}
           setImageProps={setImageProps}
           isEdit={editingImageIndex !== null}
+        />
+        <VideoModal
+          open={isVideoModalOpen}
+          onClose={() => setIsVideoModalOpen(false)}
+          onSave={editingVideoIndex !== null ? (data) => handleSaveElement(data, 'video') : handleAddElement}
+          videoProps={videoProps}
+          setVideoProps={setVideoProps}
+          isEdit={editingVideoIndex !== null}
         />
         
         {/* Current Slide */}
@@ -291,6 +308,9 @@ const Presentation = function ({ token, store, setStore }) {
             setIsImageModalOpen={setIsImageModalOpen}
             setImageProps={setImageProps}
             setEditingImageIndex={setEditingImageIndex}
+            setIsVideoModalOpen={setIsVideoModalOpen}
+            setVideoProps={setVideoProps}
+            setEditingVideoIndex={setEditingVideoIndex}
           />
         </div>
       </div>

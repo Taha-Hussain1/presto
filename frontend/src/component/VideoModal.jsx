@@ -88,7 +88,7 @@ const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }
         
         <div className="flex justify-end mt-4">
           <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} color="primary">
+          <Button onClick={() => handleSave()} color="primary">
             {isEdit ? 'Save' : 'Add'}
           </Button>
         </div>
