@@ -17,23 +17,25 @@ const Presentation = function ({ token, store, setStore }) {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isTextBoxModalOpen, setIsTextBoxModalOpen] = useState(false);
   const [textBoxProps, setTextBoxProps] = useState({
-    width: 200,
-    height: 100,
+    width: 50,
+    height: 50,
     text: '',
     fontSize: 1,
     color: '#000000',
     x: 0,
-    y: 0 
+    y: 0,
+    type: 'textBox'
   });
   const [editingIndex, setEditingIndex] = useState(null);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [imageProps, setImageProps] = useState({
-    width: 300,
-    height: 200,
+    width: 50,
+    height: 50,
     url: '',
     alt: '',
     x: 0,
     y: 0,
+    type: 'image'
   });
   const [editingImageIndex, setEditingImageIndex] = useState(null);
 
@@ -116,96 +118,88 @@ const Presentation = function ({ token, store, setStore }) {
     }
   }
 
-  const handleAddTextBox = (newTextBox) => {
-    const defaultTextBox = {
-      ...newTextBox,
-      x: 0,  
-      y: 0,  
-    };
-    const updatedStore = {
-      ...store,
-      presentations: store.presentations.map(p =>
-        p.id === presentationid
-          ? {
-              ...p,
-              slides: p.slides.map((slide, index) =>
-                index === currentSlideIndex
-                  ? { ...slide, textBoxes: [...(slide.textBoxes || []), defaultTextBox] }
-                  : slide
-              )
-            }
-          : p
-      ),
-    };
-    reallySetStore(updatedStore);
-    setIsTextBoxModalOpen(false)  
-  };
+  // const handleAddElement = (newElement) => {
+  //   const updatedSlide = {
+  //     ...presentation.slides[currentSlideIndex],
+  //     elements: [...(presentation.slides[currentSlideIndex].elements || []), newElement],
+  //   };
+    
+  //   const updatedPresentation = {
+  //     ...presentation,
+  //     slides: presentation.slides.map((s, idx) => (idx === currentSlideIndex ? updatedSlide : s)),
+  //   };
 
-  const handleAddImage = (newImage) => {
-    const defaultImage = {
-      ...newImage,
-      x: 0,  
-      y: 0,  
-    };
-    const updatedStore = {
-      ...store,
-      presentations: store.presentations.map(p =>
-        p.id === presentationid
-          ? {
-              ...p,
-              slides: p.slides.map((slide, index) =>
-                index === currentSlideIndex
-                  ? { ...slide, images: [...(slide.images || []), defaultImage] }
-                  : slide
-              )
-            }
-          : p
-      ),
-    };
-    reallySetStore(updatedStore);
-    setIsImageModalOpen(false)  
-  }
+  //   const updatedStore = {
+  //     ...store,
+  //     presentations: store.presentations.map((p) =>
+  //       p.id === presentationid ? updatedPresentation : p
+  //     ),
+  //   };
+  //   console.log(newElement.type)
+  //   reallySetStore(updatedStore);
+  //   if (newElement.type === 'textBox') setIsTextBoxModalOpen(false);
+  //   else if (newElement.type === 'image') setIsImageModalOpen(false);
+  // };
 
-  const handleSaveElement = (updatedProps, type) => {
-    const slide = presentation.slides[currentSlideIndex];
-    const elementKey = type === 'textBox' ? 'textBoxes' : 'images';
-    const updatedSlide = { ...slide };
-    if (type === 'textBox' && editingIndex !== null) {
-      // Update an existing text box
-      updatedSlide[elementKey][editingIndex] = updatedProps;
-    } else if (type === 'image' && editingImageIndex !== null) {
-      // Update an existing image
-      updatedSlide[elementKey][editingImageIndex] = updatedProps;
-    } else {
-      // Add a new element (text box or image)
-      updatedSlide[elementKey] = [...(slide[elementKey] || []), updatedProps];
-    }
+  const handleAddElement = (newElement) => {
+    const updatedSlide = {
+      ...presentation.slides[currentSlideIndex],
+      elements: [
+        ...(presentation.slides[currentSlideIndex].elements || []),
+        newElement, // Use the provided element which includes type
+      ],
+    };
   
-    // Update the store with the modified slide
-    const updatedStore = {
-      ...store,
-      presentations: store.presentations.map(p =>
-        p.id === presentationid
-          ? { ...p, slides: p.slides.map((s, idx) => idx === currentSlideIndex ? updatedSlide : s) }
-          : p
+    const updatedPresentation = {
+      ...presentation,
+      slides: presentation.slides.map((slide, idx) =>
+        idx === currentSlideIndex ? updatedSlide : slide
       ),
     };
+  
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map((p) =>
+        p.id === presentationid ? updatedPresentation : p
+      ),
+    };
+  
+    reallySetStore(updatedStore);
+    setIsImageModalOpen(false);
+  };  
+
+
+  const handleSaveElement = (updatedProps) => {
+    const slide = presentation.slides[currentSlideIndex];
+    const updatedElements = slide.elements.map((el, idx) =>
+      idx === editingIndex ? { ...el, ...updatedProps } : el
+    );
+  
+    const updatedSlide = { ...slide, elements: updatedElements };
+  
+    const updatedPresentation = {
+      ...presentation,
+      slides: presentation.slides.map((s, idx) => (idx === currentSlideIndex ? updatedSlide : s)),
+    };
+  
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map((p) =>
+        p.id === presentationid ? updatedPresentation : p
+      ),
+    };
+  
     reallySetStore(updatedStore);
   
-    // Reset modal and editing index based on type
-    if (type === 'textBox') {
-      setIsTextBoxModalOpen(false);
-      setEditingIndex(null);
-    } else if (type === 'image') {
-      setIsImageModalOpen(false);
-      setEditingImageIndex(null);
-    }
+    setIsTextBoxModalOpen(false);
+    setIsImageModalOpen(false);
+    setEditingIndex(null);
   };
 
-  const handleDeleteElement = (internalIndex, source) => {
+  const handleDeleteElement = (index) => {
     const slide = presentation.slides[currentSlideIndex];
-    const updatedElements = slide[source].filter((_, i) => i !== internalIndex);
-    const updatedSlide = { ...slide, [source]: updatedElements };
+    const updatedElements = slide.elements.filter((_, i) => i !== index);
+    const updatedSlide = { ...slide, elements: updatedElements };
   
     const updatedPresentation = {
       ...presentation,
@@ -220,7 +214,6 @@ const Presentation = function ({ token, store, setStore }) {
     };
     reallySetStore(updatedStore);
   };
-  
 
   if (!presentation) return <p>Presentation not found.</p>;
   return (
@@ -267,7 +260,7 @@ const Presentation = function ({ token, store, setStore }) {
         <TextBoxModal
           open={isTextBoxModalOpen}
           onClose={() => setIsTextBoxModalOpen(false)}
-          onSave={editingIndex !== null ? (data) => handleSaveElement(data, 'textbox') : handleAddTextBox}
+          onSave={editingIndex !== null ? (data) => handleSaveElement(data, 'textbox') : handleAddElement}
           textBoxProps={textBoxProps}
           setTextBoxProps={setTextBoxProps}
           isEdit={editingIndex}
@@ -275,7 +268,7 @@ const Presentation = function ({ token, store, setStore }) {
         <ImageModel
           open={isImageModalOpen}
           onClose={() => setIsImageModalOpen(false)}
-          onSave={editingImageIndex !== null ? (data) => handleSaveElement(data, 'image') : handleAddImage}
+          onSave={editingImageIndex !== null ? (data) => handleSaveElement(data, 'image') : handleAddElement}
           imageProps={imageProps}
           setImageProps={setImageProps}
           isEdit={editingImageIndex !== null}

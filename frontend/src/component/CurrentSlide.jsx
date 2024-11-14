@@ -37,7 +37,9 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
 
   const handleOpenEditTextBoxModal = (index) => {
-    const selectedTextBox = slide.textBoxes[index];
+    console.log(slide)
+    console.log(index)
+    const selectedTextBox = slide.elements[index];
     setTextBoxProps({
       width: selectedTextBox.width,
       height: selectedTextBox.height,
@@ -52,7 +54,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
   };
 
   const handleOpenEditImageModal = (index) => {
-    const selectedImage = slide.images[index];
+    const selectedImage = slide.elements[index];
     setImageProps({
       width: selectedImage.width,
       height: selectedImage.height,
@@ -67,9 +69,10 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
   }
 
   const handleEditModal = (index, type) => {
-    if (type === 'textBoxes') {
+    console.log(type)
+    if (type === 'textBox') {
       handleOpenEditTextBoxModal(index)
-    } else if (type === 'images') {
+    } else if (type === 'image') {
       handleOpenEditImageModal(index)
     }
   }
@@ -81,9 +84,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
           {currentSlideIndex + 1}
         </div>        
         {/* Render all slide elements */}
-        {[...(slide.textBoxes || []).map((el, idx) => ({ ...el, type: 'textBox', source: 'textBoxes', internalIndex: idx })),
-          ...(slide.images || []).map((el, idx) => ({ ...el, type: 'image', source: 'images', internalIndex: idx })),
-        ].map((element, index) => (
+        {(slide.elements || []).map((element, index) => (
           <RenderElement
             key={`${element.type}-${index}`}
             element={element}
