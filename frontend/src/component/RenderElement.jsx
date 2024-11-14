@@ -4,6 +4,10 @@ import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
 
 const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) => {
+  const [selected, setSelected] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [position, setPosition] = useState({ x: element.x, y: element.y });
+  const elementRef = useRef(null);
   const startDragPosition = useRef({ x: 0, y: 0 });
 
   const commonStyle = {
@@ -12,6 +16,24 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
     left: `${position.x}%`,
     zIndex: index + 1,
   };
+
+  const handleClick = (e) => {
+    e.stopPropagation();
+    setSelected(true);
+  };
+
+  const handleOutsideClick = (e) => {
+    if (elementRef.current && !elementRef.current.contains(e.target)) {
+      setSelected(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
 
   const handleDoubleClick = () => {
     onEdit(index, element.type);
@@ -22,6 +44,78 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
     onDelete(index);
   };
 
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    startDragPosition.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+    e.stopPropagation();
+  };
+
+  const handleMouseMove = (e) => {
+    if (isDragging) {
+      const newX = ((e.clientX - startDragPosition.current.x) / window.innerWidth) * 100;
+      const newY = ((e.clientY - startDragPosition.current.y) / window.innerHeight) * 100;
+      setPosition({ x: Math.max(0, Math.min(newX, 100)), y: Math.max(0, Math.min(newY, 100)) });
+    }
+  };
+
+  const handleMouseUp = () => {
+    if (isDragging) {
+      setIsDragging(false);
+      onPositionChange(index, { x: position.x, y: position.y });
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging]);
+
+  const renderCornerBoxes = () => (
+    <>
+      {['topLeft', 'topRight', 'bottomLeft', 'bottomRight'].map((position) => (
+        <div
+          key={position}
+          style={{
+            position: 'absolute',
+            width: '5px',
+            height: '5px',
+            backgroundColor: 'black',
+            ...cornerBoxStyles[position],
+          }}
+        />
+      ))}
+    </>
+  );
+
+  const cornerBoxStyles = {
+    topLeft: { 
+      top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      cursor: 'nwse-resize' 
+    },
+    topRight: { 
+      top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      cursor: 'nesw-resize' 
+    },
+    bottomLeft: { 
+      bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      cursor: 'nesw-resize' 
+    },
+    bottomRight: { 
+      bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
+      cursor: 'nwse-resize' 
+    },
+  };
 
   const renderContent = () => {
     switch (element.type) {
@@ -53,7 +147,29 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
       case 'image':
         return (
           <div
-
+            ref={elementRef}
+            style={{
+              ...commonStyle,
+              width: `${element.width}%`,
+              height: `${element.height}%`,
+              position: 'relative',
+              cursor: isDragging ? 'grabbing' : 'grab',
+            }}
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            onContextMenu={handleContextMenu}
+            onMouseDown={handleMouseDown}
+          >
+            <img
+              src={element.file}
+              alt={element.alt}
+              style={{
+                width: '100%',
+                height: '100%',
+              }}
+              onDragStart={(input) => input.preventDefault()}
+            />
+            {selected && renderCornerBoxes()}
           </div>
         );
 
