@@ -1,6 +1,8 @@
 import React from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import hljs from 'highlight.js';
+
 
 
 const RenderElement = ({ element, index, onEdit, onDelete }) => {
@@ -87,9 +89,11 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
       )
 
     case 'code':
+      const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
       return (
         <div
           style={{
+            ...commonStyle,
             width: `${element.width}%`,
             height: `${element.height}%`,
             overflow: 'auto',
@@ -101,7 +105,7 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
           onDoubleClick={handleDoubleClick}
           onContextMenu={handleContextMenu}
         >
-          <SyntaxHighlighter style={solarizedlight} showLineNumbers wrapLongLines>
+          <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
             {element.code}
           </SyntaxHighlighter>
         </div>

@@ -58,6 +58,13 @@ const CodeBlockModal = ({ open, onClose, onSave, codeBlockProps, setCodeBlockPro
           onChange={handleChange}
           style={{ whiteSpace: 'pre' }} // Preserve whitespace
         />
+        {isEdit && (
+          <>
+            <TextField label="X Position (0-100)" name="x" type="number" fullWidth margin="normal" value={codeBlockProps.x} onChange={handleChange} />
+            <TextField label="Y Position (0-100)" name="y" type="number" fullWidth margin="normal" value={codeBlockProps.y} onChange={handleChange} />
+          </>
+        )}
+
         <div className="flex justify-end mt-4">
           <Button onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave} color="primary">
