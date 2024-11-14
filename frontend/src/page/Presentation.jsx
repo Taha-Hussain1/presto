@@ -6,21 +6,36 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeletePresentationModal from '../component/DeletePresentationModal';
 import EditPresentationModal from '../component/EditPresentationModal';
 import CurrentSlide from '../component/CurrentSlide';
+import TextBoxModal from '../component/TextBoxModal';
+import PresentationSideBar from '../component/PresentationSideBar';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isTextBoxModalOpen, setIsTextBoxModalOpen] = useState(false);
+  const [textBoxProps, setTextBoxProps] = useState({
+    width: 200,
+    height: 100,
+    text: '',
+    fontSize: 1,
+    color: '#000000',
+    x: 0,
+    y: 0 
+  });
+  const [editingIndex, setEditingIndex] = useState(null);
 
   const presentation = store?.presentations?.find(p => p.id === presentationid);
-  
+  const slide = presentation.slides[currentSlideIndex]
+
   const navigate = useNavigate();
   const handleBack = () => { navigate('/dashboard'); };
   const handleOpenDeleteDialog = () => setIsDeleteModalOpen(true);
   const handleCloseDeleteDialog = () => setIsDeleteModalOpen(false);
   const handleOpenEditModal = () => setIsEditModalOpen(true);
   const handleCloseEditModal = () => setIsEditModalOpen(false);
+
 
   const reallySetStore = (newStore) => {
     axios.put('http://localhost:5005/store', {
@@ -91,6 +106,81 @@ const Presentation = function ({ token, store, setStore }) {
     }
   }
 
+  const handleAddTextBox = (newTextBox) => {
+    const defaultTextBox = {
+      ...newTextBox,
+      x: 0,  
+      y: 0,  
+    };
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map(p =>
+        p.id === presentationid
+          ? {
+              ...p,
+              slides: p.slides.map((slide, index) =>
+                index === currentSlideIndex
+                  ? { ...slide, textBoxes: [...(slide.textBoxes || []), defaultTextBox] }
+                  : slide
+              )
+            }
+          : p
+      ),
+    };
+    reallySetStore(updatedStore);
+    setIsTextBoxModalOpen(false)  
+  };
+
+  const handleSaveTextBox = (updatedProps) => {
+    const updatedSlide = { ...slide };
+    if (editingIndex !== null) {
+      // Update the existing text box
+      updatedSlide.textBoxes[editingIndex] = updatedProps;
+    } else {
+      // Add new text box if it’s not an edit
+      updatedSlide.textBoxes = [...(slide.textBoxes || []), updatedProps];
+    }
+    
+    // Update the store with the modified slide
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map(p =>
+        p.id === presentationid
+          ? { ...p, slides: p.slides.map((s, idx) => idx === currentSlideIndex ? updatedSlide : s) }
+          : p
+      ),
+    };
+    reallySetStore(updatedStore);
+    setIsTextBoxModalOpen(false); // Close modal
+    setEditingIndex(null); // Reset editing state  
+  }
+
+  const handleDeleteTextBox = (index, event) => {
+    event.preventDefault(); 
+
+    const updatedTextBoxes = slide.textBoxes.filter((_, i) => i !== index);
+  
+    const updatedSlide = {
+      ...slide,
+      textBoxes: updatedTextBoxes,
+    };
+  
+    const updatedPresentation = {
+      ...presentation,
+      slides: presentation.slides.map((s, idx) =>
+        idx === currentSlideIndex ? updatedSlide : s
+      ),
+    };
+  
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map(p =>
+        p.id === presentationid ? updatedPresentation : p
+      ),
+    };
+      reallySetStore(updatedStore);
+  };
+
 
   if (!presentation) return <p>Presentation not found.</p>;
   return (
@@ -124,11 +214,19 @@ const Presentation = function ({ token, store, setStore }) {
         </div>
       </div>
 
-
       <div className="flex flex-1 overflow-hidden bg-gray-100">
-        <div className="bg-gray-800 w-1/5 h-screen text-white flex flex-col p-4 space-y-4">
-          <h2 className="text-2xl font-bold mb-4">Menu</h2>
-        </div>
+        {/* Side Bar */}
+        <PresentationSideBar
+          isTextBoxModalOpen={isTextBoxModalOpen}
+          setIsTextBoxModalOpen={setIsTextBoxModalOpen}
+          textBoxProps={textBoxProps}
+          setTextBoxProps={setTextBoxProps}
+          editingIndex={editingIndex}
+          setEditingIndex={setEditingIndex}
+          handleAddTextBox={handleAddTextBox}
+          handleSaveTextBox={handleSaveTextBox}
+        />
+        {/* Current Slide */}
         <div className="flex-grow w-4/5">
           <CurrentSlide 
             presentation={presentation} 
@@ -136,6 +234,11 @@ const Presentation = function ({ token, store, setStore }) {
             setCurrentSlideIndex={setCurrentSlideIndex}
             handleDeleteSlide={handleDeleteSlide}
             handleAddSlide={handleAddSlide}
+            reallySetStore={reallySetStore}
+            setIsTextBoxModalOpen={setIsTextBoxModalOpen}
+            setTextBoxProps={setTextBoxProps}
+            setEditingIndex={setEditingIndex}
+            handleDeleteTextBox={handleDeleteTextBox}
           />
         </div>
       </div>

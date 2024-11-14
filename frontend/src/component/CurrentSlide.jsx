@@ -1,7 +1,12 @@
 import React, { useEffect } from 'react';
 import { Button, TextField } from '@mui/material';
 
-function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide }) {
+function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, 
+                        reallySetStore, setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteTextBox }) {
+
+  
+  const slide = presentation.slides[currentSlideIndex]
+
   const handleNextSlide = () => {
     if (currentSlideIndex < presentation.slides.length - 1) {
       setCurrentSlideIndex(currentSlideIndex + 1);
@@ -28,10 +33,50 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
     };
   }, [currentSlideIndex, presentation.slides.length]);
 
+
+  const handleOpenEditTextBoxModal = (index) => {
+    const selectedTextBox = slide.textBoxes[index];
+    setTextBoxProps({
+      width: selectedTextBox.width,
+      height: selectedTextBox.height,
+      text: selectedTextBox.text,
+      fontSize: selectedTextBox.fontSize,
+      color: selectedTextBox.color,
+      x: selectedTextBox.x || 0,
+      y: selectedTextBox.y || 0
+    });
+    setEditingIndex(index);
+    setIsTextBoxModalOpen(true);
+  };
+
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
-      <div className="w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
+      <div className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
         <p className="text-xl">Slide {currentSlideIndex + 1}</p>
+        {/* Show Text Box */}
+        {slide.textBoxes && slide.textBoxes.map((textBox, index) => (
+          <div
+            key={index}
+            style={{
+              width: `${textBox.width}%`,
+              height: `${textBox.height}%`,
+              fontSize: `${textBox.fontSize}em`,
+              color: textBox.color,
+              border: "1px solid lightgrey",
+              overflow: "hidden",
+              wordWrap: "break-word",
+              position: "absolute",
+              top: `${textBox.y}%`,   // Use y position
+              left: `${textBox.x}%`,  // Use x position          
+              zIndex: index + 1,
+            }}
+            onDoubleClick={() => handleOpenEditTextBoxModal(index)}
+            onContextMenu={(e) => handleDeleteTextBox(index, e)} 
+
+          >
+            {textBox.text}
+          </div>
+        ))}
       </div>
 
       <div className="mt-4 flex space-x-4">
