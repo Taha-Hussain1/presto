@@ -17,7 +17,11 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
   // Handle input changes for image properties
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setImageProps(prev => ({ ...prev, [name]: value }));
+    setImageProps((prev) => ({
+      ...prev,
+      [name]: value,
+      type: prev.type || 'image' // Ensure type is preserved
+    }));
   };
 
   // Handle save action

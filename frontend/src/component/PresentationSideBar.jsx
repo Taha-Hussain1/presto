@@ -3,13 +3,13 @@ import { Button } from '@mui/material';
 
 const PresentationSideBar = ( { setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, setIsImageModalOpen, setImageProps, setEditingImageIndex }) => {
   const handleOpenAddTextBoxModal = () => {
-    setTextBoxProps({ width: 50, height: 50, text: '', fontSize: 1, color: '#000000' });
+    setTextBoxProps({ width: 50, height: 50, text: '', fontSize: 1, color: '#000000', x: 0, y: 0, type: 'textBox' });
     setEditingIndex(null); // No index, so we're adding
     setIsTextBoxModalOpen(true);
   };
 
   const handleOpenImageModal = () => {
-    setImageProps({ width: 50, height: 50, url: '', alt: ''});
+    setImageProps({ width: 50, height: 50, url: '', alt: '', x: 0, y: 0, type: 'image'});
     setEditingImageIndex(null); // No index, so we're adding
     setIsImageModalOpen(true);
   }

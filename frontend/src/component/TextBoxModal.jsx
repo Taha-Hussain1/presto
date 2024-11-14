@@ -5,12 +5,18 @@ import { Modal, TextField, Button } from '@mui/material';
 
 const TextBoxModal = ({ open, onClose, onSave, textBoxProps, setTextBoxProps, isEdit }) => {
   const handleChange = (e) => {
-    setTextBoxProps({
-      ...textBoxProps,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setTextBoxProps((prev) => ({
+      ...prev,
+      [name]: value,
+      type: prev.type || 'textBox'
+    }));
   };
-  
+
+  const handleSave = () => {
+    onSave(textBoxProps)
+    onClose()
+  }
   return (
     <Modal open={open} onClose={onClose}>
       <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20">
@@ -29,7 +35,7 @@ const TextBoxModal = ({ open, onClose, onSave, textBoxProps, setTextBoxProps, is
 
         <div className="flex justify-end mt-4">
           <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSave(textBoxProps)} color="primary">
+          <Button onClick={() => handleSave()} color="primary">
             {isEdit ? 'Save' : 'Add'}
           </Button>
         </div>

@@ -9,14 +9,12 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
   };
 
   const handleDoubleClick = () => {
-    onEdit(element.internalIndex, element.source); // Pass the internal index and source for editing
+    onEdit(index, element.type); // Pass index and element type for editing
   };
 
   const handleContextMenu = (e) => {
     e.preventDefault();
-    console.log(index)
-    console.log(element.internalIndex)
-    onDelete(element.internalIndex, element.source); // Pass the internal index and source for deleting
+    onDelete(index); // Pass the index to delete the element
   };
 
   switch (element.type) {
