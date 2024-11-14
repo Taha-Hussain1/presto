@@ -1,119 +1,122 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
 
+const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) => {
+  const startDragPosition = useRef({ x: 0, y: 0 });
 
-
-const RenderElement = ({ element, index, onEdit, onDelete }) => {
   const commonStyle = {
     position: 'absolute',
-    top: `${element.y}%`,
-    left: `${element.x}%`,
-    zIndex: index + 1, // Unified zIndex across all types
+    top: `${position.y}%`,
+    left: `${position.x}%`,
+    zIndex: index + 1,
   };
 
   const handleDoubleClick = () => {
-    onEdit(index, element.type); // Pass index and element type for editing
+    onEdit(index, element.type);
   };
 
   const handleContextMenu = (e) => {
     e.preventDefault();
-    onDelete(index); // Pass the index to delete the element
+    onDelete(index);
   };
 
 
-  switch (element.type) {
-    case 'textBox':
-      return (
-        <div
-          style={{
-            ...commonStyle,
-            width: `${element.width}%`,
-            height: `${element.height}%`,
-            fontSize: `${element.fontSize}em`,
-            color: element.color,
-            border: '1px solid lightgrey',
-            overflow: 'hidden',
-            wordWrap: 'break-word',
-          }}
-          onDoubleClick={handleDoubleClick}
-          onContextMenu={handleContextMenu}
-        >
-          {element.text}
-        </div>
-      );
-      
-    case 'image':
-      return (
-        <img
-          src={element.url}
-          alt={element.alt}
-          style={{
-            ...commonStyle,
-            width: `${element.width}%`,
-            height: `${element.height}%`,
-          }}
-          onDoubleClick={handleDoubleClick}
-          onContextMenu={handleContextMenu}
-        />
-      );
-    
-    case 'video':
-      return (
-        <div
-          style={{
-            border: '5px solid lightblue', // Border for edit indication
-            boxSizing: 'border-box',         // Ensures the border doesn’t alter the size
-            width: `${element.width}%`,
-            height: `${element.height}%`,
-            position: 'absolute',
-            top: `${element.y}%`,
-            left: `${element.x}%`,
-            zIndex: index
-          }}
-          onDoubleClick={handleDoubleClick}
-          onContextMenu={handleContextMenu}
-        >
-          <iframe
-            src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
+  const renderContent = () => {
+    switch (element.type) {
+      case 'textBox':
+        return (
+          <div
+            ref={elementRef}
             style={{
               ...commonStyle,
-              width: '100%',  
-              height: '100%',        
+              width: `${element.width}%`,
+              height: `${element.height}%`,
+              fontSize: `${element.fontSize}em`,
+              color: element.color,
+              border: '1px solid lightgrey',
+              overflow: 'hidden',
+              wordWrap: 'break-word',
+              cursor: isDragging ? 'grabbing' : 'grab',
             }}
-            allow="autoplay; encrypted-media"
-            allowFullScreen          
-          />
-        </div>
-      )
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            onContextMenu={handleContextMenu}
+            onMouseDown={handleMouseDown}
+          >
+            {element.text}
+            {selected && renderCornerBoxes()}
+          </div>
+        );
 
-    case 'code':
-      const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
-      return (
-        <div
-          style={{
-            ...commonStyle,
-            width: `${element.width}%`,
-            height: `${element.height}%`,
-            overflow: 'auto',
-            border: '1px solid lightgrey',
-            overflow: 'hidden',
-            wordWrap: 'break-word',
-            fontSize: `${element.fontSize}em`,
-          }}
-          onDoubleClick={handleDoubleClick}
-          onContextMenu={handleContextMenu}
-        >
-          <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
-            {element.code}
-          </SyntaxHighlighter>
-        </div>
-      );
-    
-    default:
-      return null;
-  }
+      case 'image':
+        return (
+          <div
+
+          </div>
+        );
+
+      case 'video':
+        return (
+          <div
+            ref={elementRef}
+            style={{
+              ...commonStyle,
+              width: `${element.width}%`,
+              height: `${element.height}%`,
+              border: '5px solid lightblue',
+              cursor: isDragging ? 'grabbing' : 'grab',
+              position: 'relative',
+            }}
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            onContextMenu={handleContextMenu}
+            onMouseDown={handleMouseDown}
+          >
+            <iframe
+              src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
+              style={{ width: '100%', height: '100%' }}
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+            />
+            {selected && renderCornerBoxes()}
+          </div>
+        );
+
+      case 'code':
+        const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
+        return (
+          <div
+            ref={elementRef}
+            style={{
+              ...commonStyle,
+              width: `${element.width}%`,
+              height: `${element.height}%`,
+              overflow: 'auto',
+              border: '1px solid lightgrey',
+              fontSize: `${element.fontSize}em`,
+              cursor: isDragging ? 'grabbing' : 'grab',
+              position: 'relative',
+            }}
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            onContextMenu={handleContextMenu}
+            onMouseDown={handleMouseDown}
+          >
+            <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
+              {element.code}
+            </SyntaxHighlighter>
+            {selected && renderCornerBoxes()}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return renderContent();
 };
 
 export default React.memo(RenderElement);

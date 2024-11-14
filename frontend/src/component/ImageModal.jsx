@@ -113,7 +113,7 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
 
         {/* Thumbnail Preview */}
         <div className="mb-4 text-center">
-          <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>
+          <h3 className="text-lg font-medium mb-2">Image Preview</h3>
           {imageProps.file || imageProps.url ? (
             <img 
               src={imageProps.file || imageProps.url} 
@@ -123,7 +123,7 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
             />
           ) : (
             <div className="w-full max-w-xs h-36 flex items-center justify-center bg-gray-300 text-gray-600 rounded-md">
-              No Thumbnail Available
+              No Image Available
             </div>
           )}
         </div>

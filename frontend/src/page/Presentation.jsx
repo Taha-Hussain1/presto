@@ -147,7 +147,7 @@ const Presentation = function ({ token, store, setStore }) {
       ...presentation.slides[currentSlideIndex],
       elements: [
         ...(presentation.slides[currentSlideIndex].elements || []),
-        newElement, // Use the provided element which includes type
+        newElement,
       ],
     };
   
