@@ -52,8 +52,9 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
       <div className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
-        <p className="text-xl">Slide {currentSlideIndex + 1}</p>
-        {/* Show Text Box */}
+        <div className="absolute bottom-0 left-0 w-12 h-12 text-base text-gray-800 flex items-center justify-center overflow-hidden">
+          {currentSlideIndex + 1}
+        </div>        {/* Show Text Box */}
         {slide.textBoxes && slide.textBoxes.map((textBox, index) => (
           <div
             key={index}
