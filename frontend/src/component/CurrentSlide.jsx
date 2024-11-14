@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { Button, TextField } from '@mui/material';
+import RenderElement from './RenderElement';
 
 function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, 
-                        reallySetStore, setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteTextBox }) {
+                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
+                        setIsImageModalOpen, setImageProps, setEditingImageIndex }) {
 
   
   const slide = presentation.slides[currentSlideIndex]
@@ -49,34 +51,46 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
     setIsTextBoxModalOpen(true);
   };
 
+  const handleOpenEditImageModal = (index) => {
+    const selectedImage = slide.images[index];
+    setImageProps({
+      width: selectedImage.width,
+      height: selectedImage.height,
+      url: selectedImage.url,
+      file: selectedImage.file,
+      alt: selectedImage.alt,
+      x: selectedImage.x || 0,
+      y: selectedImage.y || 0
+    });
+    setEditingImageIndex(index);
+    setIsImageModalOpen(true);
+  }
+
+  const handleEditModal = (index, type) => {
+    if (type === 'textBoxes') {
+      handleOpenEditTextBoxModal(index)
+    } else if (type === 'images') {
+      handleOpenEditImageModal(index)
+    }
+  }
+
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
       <div className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
         <div className="absolute bottom-0 left-0 w-12 h-12 text-base text-gray-800 flex items-center justify-center overflow-hidden">
           {currentSlideIndex + 1}
-        </div>        {/* Show Text Box */}
-        {slide.textBoxes && slide.textBoxes.map((textBox, index) => (
-          <div
-            key={index}
-            style={{
-              width: `${textBox.width}%`,
-              height: `${textBox.height}%`,
-              fontSize: `${textBox.fontSize}em`,
-              color: textBox.color,
-              border: "1px solid lightgrey",
-              overflow: "hidden",
-              wordWrap: "break-word",
-              position: "absolute",
-              top: `${textBox.y}%`,   // Use y position
-              left: `${textBox.x}%`,  // Use x position          
-              zIndex: index + 1,
-            }}
-            onDoubleClick={() => handleOpenEditTextBoxModal(index)}
-            onContextMenu={(e) => handleDeleteTextBox(index, e)} 
-
-          >
-            {textBox.text}
-          </div>
+        </div>        
+        {/* Render all slide elements */}
+        {[...(slide.textBoxes || []).map((el, idx) => ({ ...el, type: 'textBox', source: 'textBoxes', internalIndex: idx })),
+          ...(slide.images || []).map((el, idx) => ({ ...el, type: 'image', source: 'images', internalIndex: idx })),
+        ].map((element, index) => (
+          <RenderElement
+            key={`${element.type}-${index}`}
+            element={element}
+            index={index}
+            onEdit={handleEditModal}
+            onDelete={handleDeleteElement}
+          />
         ))}
       </div>
 
