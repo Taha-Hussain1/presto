@@ -8,6 +8,7 @@ import EditPresentationModal from '../component/EditPresentationModal';
 import CurrentSlide from '../component/CurrentSlide';
 import TextBoxModal from '../component/TextBoxModal';
 import PresentationSideBar from '../component/PresentationSideBar';
+import ImageModel from '../component/ImageModal';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
@@ -25,9 +26,18 @@ const Presentation = function ({ token, store, setStore }) {
     y: 0 
   });
   const [editingIndex, setEditingIndex] = useState(null);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageProps, setImageProps] = useState({
+    width: 300,
+    height: 200,
+    url: '',
+    alt: '',
+    x: 0,
+    y: 0,
+  });
+  const [editingImageIndex, setEditingImageIndex] = useState(null);
 
   const presentation = store?.presentations?.find(p => p.id === presentationid);
-  const slide = presentation.slides[currentSlideIndex]
 
   const navigate = useNavigate();
   const handleBack = () => { navigate('/dashboard'); };
@@ -131,16 +141,46 @@ const Presentation = function ({ token, store, setStore }) {
     setIsTextBoxModalOpen(false)  
   };
 
-  const handleSaveTextBox = (updatedProps) => {
+  const handleAddImage = (newImage) => {
+    const defaultImage = {
+      ...newImage,
+      x: 0,  
+      y: 0,  
+    };
+    const updatedStore = {
+      ...store,
+      presentations: store.presentations.map(p =>
+        p.id === presentationid
+          ? {
+              ...p,
+              slides: p.slides.map((slide, index) =>
+                index === currentSlideIndex
+                  ? { ...slide, images: [...(slide.images || []), defaultImage] }
+                  : slide
+              )
+            }
+          : p
+      ),
+    };
+    reallySetStore(updatedStore);
+    setIsImageModalOpen(false)  
+  }
+
+  const handleSaveElement = (updatedProps, type) => {
+    const slide = presentation.slides[currentSlideIndex];
+    const elementKey = type === 'textBox' ? 'textBoxes' : 'images';
     const updatedSlide = { ...slide };
-    if (editingIndex !== null) {
-      // Update the existing text box
-      updatedSlide.textBoxes[editingIndex] = updatedProps;
+    if (type === 'textBox' && editingIndex !== null) {
+      // Update an existing text box
+      updatedSlide[elementKey][editingIndex] = updatedProps;
+    } else if (type === 'image' && editingImageIndex !== null) {
+      // Update an existing image
+      updatedSlide[elementKey][editingImageIndex] = updatedProps;
     } else {
-      // Add new text box if it’s not an edit
-      updatedSlide.textBoxes = [...(slide.textBoxes || []), updatedProps];
+      // Add a new element (text box or image)
+      updatedSlide[elementKey] = [...(slide[elementKey] || []), updatedProps];
     }
-    
+  
     // Update the store with the modified slide
     const updatedStore = {
       ...store,
@@ -151,36 +191,36 @@ const Presentation = function ({ token, store, setStore }) {
       ),
     };
     reallySetStore(updatedStore);
-    setIsTextBoxModalOpen(false); // Close modal
-    setEditingIndex(null); // Reset editing state  
-  }
-
-  const handleDeleteTextBox = (index, event) => {
-    event.preventDefault(); 
-
-    const updatedTextBoxes = slide.textBoxes.filter((_, i) => i !== index);
   
-    const updatedSlide = {
-      ...slide,
-      textBoxes: updatedTextBoxes,
-    };
+    // Reset modal and editing index based on type
+    if (type === 'textBox') {
+      setIsTextBoxModalOpen(false);
+      setEditingIndex(null);
+    } else if (type === 'image') {
+      setIsImageModalOpen(false);
+      setEditingImageIndex(null);
+    }
+  };
+
+  const handleDeleteElement = (internalIndex, source) => {
+    const slide = presentation.slides[currentSlideIndex];
+    const updatedElements = slide[source].filter((_, i) => i !== internalIndex);
+    const updatedSlide = { ...slide, [source]: updatedElements };
   
     const updatedPresentation = {
       ...presentation,
-      slides: presentation.slides.map((s, idx) =>
-        idx === currentSlideIndex ? updatedSlide : s
-      ),
+      slides: presentation.slides.map((s, idx) => (idx === currentSlideIndex ? updatedSlide : s)),
     };
   
     const updatedStore = {
       ...store,
-      presentations: store.presentations.map(p =>
+      presentations: store.presentations.map((p) =>
         p.id === presentationid ? updatedPresentation : p
       ),
     };
-      reallySetStore(updatedStore);
+    reallySetStore(updatedStore);
   };
-
+  
 
   if (!presentation) return <p>Presentation not found.</p>;
   return (
@@ -217,15 +257,30 @@ const Presentation = function ({ token, store, setStore }) {
       <div className="flex flex-1 overflow-hidden bg-gray-100">
         {/* Side Bar */}
         <PresentationSideBar
-          isTextBoxModalOpen={isTextBoxModalOpen}
           setIsTextBoxModalOpen={setIsTextBoxModalOpen}
+          setTextBoxProps={setTextBoxProps}
+          setEditingIndex={setEditingIndex}
+          setIsImageModalOpen={setIsImageModalOpen}
+          setImageProps={setImageProps}
+          setEditingImageIndex={setEditingImageIndex}
+        />
+        <TextBoxModal
+          open={isTextBoxModalOpen}
+          onClose={() => setIsTextBoxModalOpen(false)}
+          onSave={editingIndex !== null ? (data) => handleSaveElement(data, 'textbox') : handleAddTextBox}
           textBoxProps={textBoxProps}
           setTextBoxProps={setTextBoxProps}
-          editingIndex={editingIndex}
-          setEditingIndex={setEditingIndex}
-          handleAddTextBox={handleAddTextBox}
-          handleSaveTextBox={handleSaveTextBox}
+          isEdit={editingIndex}
         />
+        <ImageModel
+          open={isImageModalOpen}
+          onClose={() => setIsImageModalOpen(false)}
+          onSave={editingImageIndex !== null ? (data) => handleSaveElement(data, 'image') : handleAddImage}
+          imageProps={imageProps}
+          setImageProps={setImageProps}
+          isEdit={editingImageIndex !== null}
+        />
+        
         {/* Current Slide */}
         <div className="flex-grow w-4/5">
           <CurrentSlide 
@@ -238,7 +293,11 @@ const Presentation = function ({ token, store, setStore }) {
             setIsTextBoxModalOpen={setIsTextBoxModalOpen}
             setTextBoxProps={setTextBoxProps}
             setEditingIndex={setEditingIndex}
-            handleDeleteTextBox={handleDeleteTextBox}
+            handleDeleteElement={handleDeleteElement}
+            handleSaveElement={handleSaveElement}
+            setIsImageModalOpen={setIsImageModalOpen}
+            setImageProps={setImageProps}
+            setEditingImageIndex={setEditingImageIndex}
           />
         </div>
       </div>
