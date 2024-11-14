@@ -1,4 +1,7 @@
 import React from 'react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
 
 const RenderElement = ({ element, index, onEdit, onDelete }) => {
   const commonStyle = {
@@ -16,6 +19,7 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
     e.preventDefault();
     onDelete(index); // Pass the index to delete the element
   };
+
 
   switch (element.type) {
     case 'textBox':
@@ -81,6 +85,28 @@ const RenderElement = ({ element, index, onEdit, onDelete }) => {
           />
         </div>
       )
+
+    case 'code':
+      return (
+        <div
+          style={{
+            width: `${element.width}%`,
+            height: `${element.height}%`,
+            overflow: 'auto',
+            border: '1px solid lightgrey',
+            overflow: 'hidden',
+            wordWrap: 'break-word',
+            fontSize: `${element.fontSize}em`,
+          }}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+        >
+          <SyntaxHighlighter style={solarizedlight} showLineNumbers wrapLongLines>
+            {element.code}
+          </SyntaxHighlighter>
+        </div>
+      );
+    
     default:
       return null;
   }

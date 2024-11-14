@@ -3,8 +3,9 @@ import { Button, TextField } from '@mui/material';
 import RenderElement from './RenderElement';
 
 function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, 
-                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
-                        setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex }) {
+                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement,
+                        setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex,
+                        setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) {
 
   
   const slide = presentation.slides[currentSlideIndex]
@@ -81,6 +82,21 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
   }
 
+  const handleOpenEditCodeModal = (index) => {
+    const selectedCode = slide.elements[index];
+    setCodeBlockProps({
+      width: selectedCode.width,
+      height: selectedCode.height,
+      code: selectedCode.code,
+      fontSize: selectedCode.fontSize,
+      x: selectedCode.x || 0,
+      y: selectedCode.y || 0    
+    })
+    setEditingCodeBlockIndex(index);
+    setIsCodeBlockModalOpen(true);
+  }
+
+
   const handleEditModal = (index, type) => {
     if (type === 'textBox') {
       handleOpenEditTextBoxModal(index)
@@ -88,6 +104,8 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
       handleOpenEditImageModal(index)
     } else if (type === 'video') {
       handleOpenEditVideoModal(index)
+    } else if (type === 'code') {
+      handleOpenEditCodeModal(index)
     }
   }
 

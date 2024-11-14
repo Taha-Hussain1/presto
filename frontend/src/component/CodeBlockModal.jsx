@@ -7,7 +7,7 @@ const CodeBlockModal = ({ open, onClose, onSave, codeBlockProps, setCodeBlockPro
     setCodeBlockProps((prev) => ({
       ...prev,
       [name]: name === 'fontSize' ? parseFloat(value) : value,
-      type: prev.type || 'codeBlock'
+      type: prev.type || 'code'
     }));
   };
 
@@ -47,19 +47,6 @@ const CodeBlockModal = ({ open, onClose, onSave, codeBlockProps, setCodeBlockPro
           value={codeBlockProps.fontSize}
           onChange={handleChange}
         />
-        <TextField
-          label="Language"
-          name="language"
-          select
-          fullWidth
-          margin="normal"
-          value={codeBlockProps.language}
-          onChange={handleChange}
-        >
-          <MenuItem value="javascript">JavaScript</MenuItem>
-          <MenuItem value="python">Python</MenuItem>
-          <MenuItem value="c">C</MenuItem>
-        </TextField>
         <TextField
           label="Code"
           name="code"

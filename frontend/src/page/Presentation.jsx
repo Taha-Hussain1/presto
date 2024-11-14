@@ -10,6 +10,7 @@ import TextBoxModal from '../component/TextBoxModal';
 import PresentationSideBar from '../component/PresentationSideBar';
 import ImageModel from '../component/ImageModal';
 import VideoModal from '../component/VideoModal';
+import CodeBlockModal from '../component/CodeBlockModal';
 
 const Presentation = function ({ token, store, setStore }) {
   const { presentationid } = useParams();
@@ -50,6 +51,17 @@ const Presentation = function ({ token, store, setStore }) {
     type: 'video'
   });
   const [editingVideoIndex, setEditingVideoIndex] = useState(null);
+  const [isCodeBlockModalOpen, setIsCodeBlockModalOpen] = useState(false);
+  const [codeBlockProps, setCodeBlockProps] = useState({
+    width: 50,
+    height: 50,
+    code: '',
+    fontSize: 1,
+    x: 0,
+    y: 0,
+    type: 'code'
+  });
+  const [editingCodeBlockIndex, setEditingCodeBlockIndex] = useState(null);
 
   const presentation = store?.presentations?.find(p => p.id === presentationid);
 
@@ -154,7 +166,6 @@ const Presentation = function ({ token, store, setStore }) {
     };
   
     reallySetStore(updatedStore);
-    setIsImageModalOpen(false);
   };  
 
 
@@ -164,12 +175,17 @@ const Presentation = function ({ token, store, setStore }) {
     let targetIndex = 0
     if (updatedProps.type === 'textBox') {
       targetIndex = editingIndex
+      setEditingIndex(null);
     } else if (updatedProps.type === 'image') {
       targetIndex = editingImageIndex
+      setEditingImageIndex(null);
     } else if (updatedProps.type === 'video') {
       targetIndex = editingVideoIndex
+      setEditingVideoIndex(null);
+    } else if (updatedProps.type === 'code') {
+      targetIndex = editingCodeBlockIndex
+      setEditingCodeBlockIndex(null);
     }
-
     const updatedElements = slide.elements.map((el, idx) =>
       idx === targetIndex ? { ...el, ...updatedProps } : el
     );
@@ -190,9 +206,6 @@ const Presentation = function ({ token, store, setStore }) {
   
     reallySetStore(updatedStore);
   
-    setIsTextBoxModalOpen(false);
-    setIsImageModalOpen(false);
-    setEditingIndex(null);
   };
 
   const handleDeleteElement = (index) => {
@@ -265,6 +278,9 @@ const Presentation = function ({ token, store, setStore }) {
           setIsVideoModalOpen={setIsVideoModalOpen}
           setVideoProps={setVideoProps}
           setEditingVideoIndex={setEditingVideoIndex}
+          setIsCodeBlockModalOpen={setIsCodeBlockModalOpen}
+          setCodeBlockProps={setCodeBlockProps}
+          setEditingCodeBlockIndex={setEditingCodeBlockIndex}
         />
         <TextBoxModal
           open={isTextBoxModalOpen}
@@ -290,7 +306,14 @@ const Presentation = function ({ token, store, setStore }) {
           setVideoProps={setVideoProps}
           isEdit={editingVideoIndex !== null}
         />
-        
+        <CodeBlockModal
+          open={isCodeBlockModalOpen}
+          onClose={() => setIsCodeBlockModalOpen(false)}
+          onSave={editingCodeBlockIndex !== null ? (data) => handleSaveElement(data, 'code') : handleAddElement}
+          codeBlockProps={codeBlockProps}
+          setCodeBlockProps={setCodeBlockProps}
+          isEdit={editingCodeBlockIndex !== null}
+        />
         {/* Current Slide */}
         <div className="flex-grow w-4/5">
           <CurrentSlide 
@@ -311,6 +334,9 @@ const Presentation = function ({ token, store, setStore }) {
             setIsVideoModalOpen={setIsVideoModalOpen}
             setVideoProps={setVideoProps}
             setEditingVideoIndex={setEditingVideoIndex}
+            setIsCodeBlockModalOpen={setIsCodeBlockModalOpen}
+            setCodeBlockProps={setCodeBlockProps}
+            setEditingCodeBlockIndex={setEditingCodeBlockIndex}
           />
         </div>
       </div>
