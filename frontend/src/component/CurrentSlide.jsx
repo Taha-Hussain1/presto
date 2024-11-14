@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Button, TextField } from '@mui/material';
 import RenderElement from './RenderElement';
 
@@ -9,6 +9,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
   
   const slide = presentation.slides[currentSlideIndex]
+  const slideRef = useRef(null);
 
   const handleNextSlide = () => {
     if (currentSlideIndex < presentation.slides.length - 1) {
@@ -111,7 +112,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
 
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
-      <div className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
+      <div ref={slideRef} className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
         <div className="absolute bottom-0 left-0 w-12 h-12 text-base text-gray-800 flex items-center justify-center overflow-hidden">
           {currentSlideIndex + 1}
         </div>        
@@ -123,6 +124,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
             index={index}
             onEdit={handleEditModal}
             onDelete={handleDeleteElement}
+            slideRef={slideRef}
           />
         ))}
       </div>

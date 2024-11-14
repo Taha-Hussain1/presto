@@ -3,7 +3,7 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
 
-const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) => {
+const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange, slideRef }) => {
   const [selected, setSelected] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: element.x, y: element.y });
@@ -46,18 +46,28 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
 
   const handleMouseDown = (e) => {
     setIsDragging(true);
+    const slideRect = slideRef.current.getBoundingClientRect();
     startDragPosition.current = {
-      x: e.clientX - position.x,
-      y: e.clientY - position.y,
+      x: e.clientX - slideRect.left - (position.x / 100) * slideRect.width,
+      y: e.clientY - slideRect.top - (position.y / 100) * slideRect.height,
     };
     e.stopPropagation();
   };
 
   const handleMouseMove = (e) => {
-    if (isDragging) {
-      const newX = ((e.clientX - startDragPosition.current.x) / window.innerWidth) * 100;
-      const newY = ((e.clientY - startDragPosition.current.y) / window.innerHeight) * 100;
-      setPosition({ x: Math.max(0, Math.min(newX, 100)), y: Math.max(0, Math.min(newY, 100)) });
+    if (isDragging && slideRef.current) {
+      const slideRect = slideRef.current.getBoundingClientRect();
+
+      let newX = ((e.clientX - slideRect.left - startDragPosition.current.x) / slideRect.width) * 100;
+      let newY = ((e.clientY - slideRect.top - startDragPosition.current.y) / slideRect.height) * 100;
+
+      const elementWidthPercent = (elementRef.current.offsetWidth / slideRect.width) * 100;
+      const elementHeightPercent = (elementRef.current.offsetHeight / slideRect.height) * 100;
+
+      newX = Math.max(0, Math.min(newX, 100 - elementWidthPercent));
+      newY = Math.max(0, Math.min(newY, 100 - elementHeightPercent));
+
+      setPosition({ x: newX, y: newY });
     }
   };
 
@@ -152,7 +162,6 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
               ...commonStyle,
               width: `${element.width}%`,
               height: `${element.height}%`,
-              position: 'relative',
               cursor: isDragging ? 'grabbing' : 'grab',
             }}
             onClick={handleClick}
@@ -183,7 +192,6 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
               height: `${element.height}%`,
               border: '5px solid lightblue',
               cursor: isDragging ? 'grabbing' : 'grab',
-              position: 'relative',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
@@ -213,7 +221,6 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange }) =
               border: '1px solid lightgrey',
               fontSize: `${element.fontSize}em`,
               cursor: isDragging ? 'grabbing' : 'grab',
-              position: 'relative',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
