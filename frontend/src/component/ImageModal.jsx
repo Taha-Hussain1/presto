@@ -1,61 +1,53 @@
 import React, { useState } from 'react';
 import { Modal, TextField, Button } from '@mui/material';
 
-const ImageModel = ({ open, onClose, onSave }) => {
-  const [imageData, setImageData] = useState({
-    width: 300,
-    height: 200,
-    url: '',
-    file: null,
-    alt: ''
-  });
-
-  // Handle image file selection and convert it to base64
+const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }) => {
+  // Handle image URL or file change
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
-        setImageData(prev => ({ ...prev, file: reader.result, url: '' })); // Clear URL if using a file
+        setImageProps(prev => ({ ...prev, file: reader.result, url: '' })); // Reset URL when file is selected
       };
     }
   };
 
-  // Handle saving the image data
-  const handleSave = () => {
-    onSave(imageData);
-    onClose();
-  };
-
-  // Update imageData for URL, size, and alt description
+  // Handle input changes for image properties
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setImageData(prev => ({ ...prev, [name]: value }));
+    setImageProps(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Handle save action
+  const handleSave = () => {
+    onSave(imageProps);
+    onClose();
   };
 
   return (
     <Modal open={open} onClose={onClose}>
       <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20">
-        <h2 className="text-xl font-bold mb-4">Add Image</h2>
-        
+        <h2 className="text-xl font-bold mb-4">{isEdit ? 'Edit Image' : 'Add Image'}</h2>
+
         {/* Image Size Inputs */}
         <TextField 
-          label="Width (px)" 
+          label="Width (%)" 
           name="width" 
           type="number" 
           fullWidth 
           margin="normal" 
-          value={imageData.width} 
+          value={imageProps.width} 
           onChange={handleChange} 
         />
         <TextField 
-          label="Height (px)" 
+          label="Height (%)" 
           name="height" 
           type="number" 
           fullWidth 
           margin="normal" 
-          value={imageData.height} 
+          value={imageProps.height} 
           onChange={handleChange} 
         />
         
@@ -66,8 +58,8 @@ const ImageModel = ({ open, onClose, onSave }) => {
           type="text" 
           fullWidth 
           margin="normal" 
-          value={imageData.url} 
-          onChange={(e) => setImageData({ ...imageData, url: e.target.value, file: null })}
+          value={imageProps.url} 
+          onChange={(e) => setImageProps({ ...imageProps, url: e.target.value, file: null })}
           placeholder="Enter image URL or upload a file below" 
         />
 
@@ -86,19 +78,43 @@ const ImageModel = ({ open, onClose, onSave }) => {
           type="text" 
           fullWidth 
           margin="normal" 
-          value={imageData.alt} 
+          value={imageProps.alt} 
           onChange={handleChange} 
           placeholder="Describe the image for accessibility" 
         />
 
+        {/* Optional X, Y Position Inputs if editing */}
+        {isEdit && (
+          <>
+            <TextField 
+              label="X Position (0-100)" 
+              name="x" 
+              type="number" 
+              fullWidth 
+              margin="normal" 
+              value={imageProps.x} 
+              onChange={handleChange} 
+            />
+            <TextField 
+              label="Y Position (0-100)" 
+              name="y" 
+              type="number" 
+              fullWidth 
+              margin="normal" 
+              value={imageProps.y} 
+              onChange={handleChange} 
+            />
+          </>
+        )}
+
         {/* Thumbnail Preview */}
         <div className="mb-4 text-center">
           <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>
-          {imageData.file || imageData.url ? (
+          {imageProps.file || imageProps.url ? (
             <img 
-              src={imageData.file || imageData.url} 
-              alt={imageData.alt} 
-              style={{ width: imageData.width, height: imageData.height }} 
+              src={imageProps.file || imageProps.url} 
+              alt={imageProps.alt} 
+              style={{ width: imageProps.width, height: imageProps.height }} 
               className="w-full max-w-xs h-36 object-cover rounded-md" 
             />
           ) : (
@@ -112,7 +128,7 @@ const ImageModel = ({ open, onClose, onSave }) => {
         <div className="flex justify-end mt-4">
           <Button onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave} color="primary">
-            Save Image
+            {isEdit ? 'Save' : 'Add'}
           </Button>
         </div>
       </div>
@@ -120,4 +136,4 @@ const ImageModel = ({ open, onClose, onSave }) => {
   );
 };
 
-export default ImageModel;
+export default ImageModal;
