@@ -110,6 +110,10 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
     }
   }
 
+  const onPositionChange = (index, newPosition) => {
+    console.log(index, newPosition);
+  }
+
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
       <div ref={slideRef} className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
@@ -124,6 +128,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
             index={index}
             onEdit={handleEditModal}
             onDelete={handleDeleteElement}
+            onPositionChange={onPositionChange}
             slideRef={slideRef}
           />
         ))}
