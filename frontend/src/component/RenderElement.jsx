@@ -1,11 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
 import { Rnd } from 'react-rnd';
 
-const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) => {
+const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, slideRef }) => {
   const [selected, setSelected] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const elementRef = useRef(null);
+
+  const getParentDimensions = () => {
+    if (slideRef && slideRef.current) {
+      const rect = slideRef.current.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    }
+    console.log("WTF")
+    return { width: window.innerWidth, height: window.innerHeight };
+  };
+
+  useEffect(() => {
+    const parentDimensions = getParentDimensions();
+    setPosition({
+      x: (element.x / 100) * parentDimensions.width,
+      y: (element.y / 100) * parentDimensions.height,
+    });
+    setSize({
+      width: (element.width / 100) * parentDimensions.width,
+      height: (element.height / 100) * parentDimensions.height,
+    });
+  }, []);
 
   const commonStyle = {
     zIndex: index + 1,
@@ -16,14 +40,10 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
     setSelected(true);
   };
 
-  const handleOutsideClick = (e) => {
-    setSelected(false);
-  };
-
   useEffect(() => {
-    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('mousedown', () => { setSelected(false); });
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('mousedown', () => { setSelected(false); });
     };
   }, []);
 
@@ -36,19 +56,35 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
     onDelete(index);
   };
 
-  const handleSave = (x, y, width, height) => {
-    console.log(x, y, width, height)
+  const handleDragStop = (e, d) => {
+    setPosition({ x: d.x, y: d.y });
     handleSaveElement(
       {
         ...element,
-        x: (x / window.innerWidth) * 100,
-        y: (y / window.innerHeight) * 100,
-        width: (width / window.innerWidth) * 100,
-        height: (height / window.innerHeight) * 100,
+        x: (d.x / getParentDimensions().width) * 100,
+        y: (d.y / getParentDimensions().height) * 100,
       },
       index
     );
-    console.log(x, y, width, height)
+  };
+
+  const handleResizeStop = (e, direction, ref, delta, position) => {
+    // Parameters that aren't used are provided by react-rnd and may be useful in certain scenarios
+    const newWidth = ref.offsetWidth;
+    const newHeight = ref.offsetHeight;
+    setSize({ width: newWidth, height: newHeight });
+    setPosition({ x: position.x, y: position.y });
+
+    handleSaveElement(
+      {
+        ...element,
+        x: (position.x / getParentDimensions().width) * 100,
+        y: (position.y / getParentDimensions().height) * 100,
+        width: (newWidth / getParentDimensions().width) * 100,
+        height: (newHeight / getParentDimensions().height) * 100,
+      },
+      index
+    );
   };
 
   const renderCornerMarkers = () => {
@@ -90,12 +126,10 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
       case 'textBox':
         return (
           <Rnd
-            default={{
-              x: (element.x / 100) * window.innerWidth,
-              y: (element.y / 100) * window.innerHeight,
-              width: `${element.width}%`,
-              height: `${element.height}%`,
-            }}
+            position={position}
+            size={size}
+            onDragStop={handleDragStop}
+            onResizeStop={handleResizeStop}
             bounds="parent"
             style={{
               ...commonStyle,
@@ -109,10 +143,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
-            onResizeStop={(e, direction, ref, delta, position) => {
-              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
-            }}
+            ref={elementRef}
           >
             {element.text}
             {renderCornerMarkers()}
@@ -122,12 +153,10 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
       case 'image':
         return (
           <Rnd
-            default={{
-              x: (element.x / 100) * window.innerWidth,
-              y: (element.y / 100) * window.innerHeight,
-              width: `${element.width}%`,
-              height: `${element.height}%`,
-            }}
+            position={position}
+            size={size}
+            onDragStop={handleDragStop}
+            onResizeStop={handleResizeStop}
             bounds="parent"
             style={{
               ...commonStyle,
@@ -136,10 +165,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
-            onResizeStop={(e, direction, ref, delta, position) => {
-              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
-            }}
+            ref={elementRef}
           >
             <img
               src={element.file}
@@ -157,12 +183,10 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
       case 'video':
         return (
           <Rnd
-            default={{
-              x: (element.x / 100) * window.innerWidth,
-              y: (element.y / 100) * window.innerHeight,
-              width: `${element.width}%`,
-              height: `${element.height}%`,
-            }}
+            position={position}
+            size={size}
+            onDragStop={handleDragStop}
+            onResizeStop={handleResizeStop}
             bounds="parent"
             style={{
               ...commonStyle,
@@ -172,10 +196,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
-            onResizeStop={(e, direction, ref, delta, position) => {
-              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
-            }}
+            ref={elementRef}
           >
             <iframe
               src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
@@ -191,12 +212,10 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
         const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
         return (
           <Rnd
-            default={{
-              x: (element.x / 100) * window.innerWidth,
-              y: (element.y / 100) * window.innerHeight,
-              width: `${element.width}%`,
-              height: `${element.height}%`,
-            }}
+            position={position}
+            size={size}
+            onDragStop={handleDragStop}
+            onResizeStop={handleResizeStop}
             bounds="parent"
             style={{
               ...commonStyle,
@@ -208,10 +227,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
-            onResizeStop={(e, direction, ref, delta, position) => {
-              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
-            }}
+            ref={elementRef}
           >
             <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
               {element.code}
