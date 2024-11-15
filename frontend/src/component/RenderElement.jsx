@@ -9,13 +9,14 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [size, setSize] = useState({ width: 0, height: 0 });
   const elementRef = useRef(null);
+  const tapTimeoutRef = useRef(null);
+  const longPressTimeoutRef = useRef(null);
 
   const getParentDimensions = () => {
     if (slideRef && slideRef.current) {
       const rect = slideRef.current.getBoundingClientRect();
       return { width: rect.width, height: rect.height };
     }
-    console.log("WTF")
     return { width: window.innerWidth, height: window.innerHeight };
   };
 
@@ -87,6 +88,35 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
     );
   };
 
+    // Touch events for mobile
+    const handleTouchStart = (e) => {
+      // Start a timeout for long press (right-click)
+      longPressTimeoutRef.current = setTimeout(() => {
+        handleContextMenu(e);
+      }, 3000);
+  
+      // Detect double-tap
+      if (tapTimeoutRef.current) {
+        clearTimeout(tapTimeoutRef.current);
+        tapTimeoutRef.current = null;
+        handleDoubleClick();
+      } else {
+        // Otherwise, it's a single tap, set a timeout to recognize a double-tap
+        tapTimeoutRef.current = setTimeout(() => {
+          handleClick(e);
+          tapTimeoutRef.current = null;
+        }, 300); // 300 ms delay to detect double-tap
+      }
+    };
+  
+    const handleTouchEnd = () => {
+      // Clear the long-press timeout if touch ends before it triggers
+      if (longPressTimeoutRef.current) {
+        clearTimeout(longPressTimeoutRef.current);
+        longPressTimeoutRef.current = null;
+      }
+    };
+
   const renderCornerMarkers = () => {
     if (!selected) return null;
     return (
@@ -143,6 +173,8 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}      
             ref={elementRef}
           >
             {element.text}
