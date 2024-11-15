@@ -197,6 +197,8 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}   
             ref={elementRef}
           >
             <img
@@ -228,6 +230,8 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}   
             ref={elementRef}
           >
             <iframe
@@ -259,6 +263,8 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}   
             ref={elementRef}
           >
             <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
