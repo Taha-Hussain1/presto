@@ -3,9 +3,9 @@ import { Button, TextField } from '@mui/material';
 import RenderElement from './RenderElement';
 
 function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, reallySetStore,
-                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
-                        setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex,
-                        setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) {
+  setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
+  setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex,
+  setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) {
 
   
   const slide = presentation.slides[currentSlideIndex]
@@ -110,10 +110,6 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
     }
   }
 
-  const onPositionChange = (index, newPosition) => {
-    console.log(index, newPosition);
-  }
-
   return (
     <div className="mt-6 w-full h-screen flex flex-col items-center">
       <div ref={slideRef} className="relative w-3/4 h-3/4 flex items-center justify-center border bg-white border-gray-300 rounded-md shadow-md">
@@ -134,12 +130,13 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
         ))}
       </div>
 
-      <div className="mt-4 flex space-x-4">
+      <div className="mt-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 w-full justify-center">
         <Button
           variant="contained"
           color="primary"
           onClick={handlePreviousSlide}
           disabled={currentSlideIndex === 0}
+          size="small"
         >
           Previous
         </Button>
@@ -148,6 +145,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
           color="primary"
           onClick={handleNextSlide}
           disabled={currentSlideIndex === presentation.slides.length - 1}
+          size="small"
         >
           Next
         </Button>
@@ -157,6 +155,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
           color="primary"
           onClick={handleAddSlide}
           className="mt-4"
+          size="small"
         >
           Add Slide
         </Button>
@@ -165,6 +164,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
           variant="contained"
           color="secondary"
           onClick={handleDeleteSlide}
+          size="small"
         >
           Delete Slide
         </Button>

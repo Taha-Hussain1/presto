@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@mui/material';
 
 const PresentationSideBar = ( { setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, setIsImageModalOpen, setImageProps, setEditingImageIndex, 
-                                setIsVideoModalOpen, setVideoProps, setEditingVideoIndex, setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) => {
+  setIsVideoModalOpen, setVideoProps, setEditingVideoIndex, setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) => {
   const handleOpenAddTextBoxModal = () => {
     setTextBoxProps({ width: 50, height: 50, text: '', fontSize: 1, color: '#000000', x: 0, y: 0, type: 'textBox' });
     setEditingIndex(null); // No index, so we're adding
