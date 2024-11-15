@@ -2,6 +2,45 @@ import React, { useState } from 'react';
 import { Modal, TextField, Button } from '@mui/material';
 
 const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }) => {
+  const [errors, setErrors] = useState({});
+
+  const validateFields = () => {
+    const newErrors = {};
+
+    // Width and Height Validation
+    if (imageProps.width < 0 || imageProps.width > 100) {
+      newErrors.width = 'Width must be between 0 and 100.';
+    }
+    if (imageProps.height < 0 || imageProps.height > 100) {
+      newErrors.height = 'Height must be between 0 and 100.';
+    }
+
+    // X and Y Position Validation (only for editing)
+    if (isEdit) {
+      if (imageProps.x < 0 || imageProps.x > 100) {
+        newErrors.x = 'X Position must be between 0 and 100.';
+      }
+      if (imageProps.y < 0 || imageProps.y > 100) {
+        newErrors.y = 'Y Position must be between 0 and 100.';
+      }
+    }
+
+    // Image Attachment Check
+    if (!imageProps.file && !imageProps.url) {
+      newErrors.image = 'Please provide an image URL or upload a file.';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSave = () => {
+    if (validateFields()) {
+      onSave(imageProps);
+      onClose();
+    }
+  };
+
   // Handle image URL or file change
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -24,14 +63,14 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
     }));
   };
 
-  // Handle save action
-  const handleSave = () => {
-    onSave(imageProps);
-    onClose();
-  };
-
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      aria-labelledby="image-modal-title"
+      aria-describedby="image-modal-description"
+      aria-modal="true"
+    >
       <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20">
         <h2 className="text-xl font-bold mb-4">{isEdit ? 'Edit Image' : 'Add Image'}</h2>
 
@@ -44,6 +83,8 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
           margin="normal" 
           value={imageProps.width} 
           onChange={handleChange} 
+          error={!!errors.width}
+          helperText={errors.width}
         />
         <TextField 
           label="Height (%)" 
@@ -53,6 +94,8 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
           margin="normal" 
           value={imageProps.height} 
           onChange={handleChange} 
+          error={!!errors.height}
+          helperText={errors.height}
         />
         
         {/* Image URL Input */}
@@ -65,17 +108,18 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
           value={imageProps.url} 
           onChange={(e) => setImageProps({ ...imageProps, url: e.target.value, file: null })}
           placeholder="Enter image URL or upload a file below" 
+          error={!!errors.image}
+          helperText={errors.image}
         />
 
-        {/* File Upload Input */}
         <input 
           type="file" 
           accept="image/*" 
           onChange={handleFileChange} 
           className="my-4" 
+          aria-label="Upload an image file"
         />
 
-        {/* Alt Text Input */}
         <TextField 
           label="Image Description (alt text)" 
           name="alt" 
@@ -98,6 +142,8 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
               margin="normal" 
               value={imageProps.x} 
               onChange={handleChange} 
+              error={!!errors.x}
+              helperText={errors.x}
             />
             <TextField 
               label="Y Position (0-100)" 
@@ -107,6 +153,8 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
               margin="normal" 
               value={imageProps.y} 
               onChange={handleChange} 
+              error={!!errors.y}
+              helperText={errors.y}
             />
           </>
         )}
@@ -130,8 +178,8 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
 
         {/* Action Buttons */}
         <div className="flex justify-end mt-4">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} color="primary">
+          <Button onClick={onClose} aria-label="Cancel image addition or edit">Cancel</Button>
+          <Button onClick={handleSave} color="primary" aria-label={isEdit ? "Save changes to image" : "Add new image"}>
             {isEdit ? 'Save' : 'Add'}
           </Button>
         </div>
