@@ -23,7 +23,7 @@ const TextBoxModal = ({ open, onClose, onSave, textBoxProps, setTextBoxProps, is
         <h2 className="text-xl font-bold mb-4">{isEdit ? 'Edit Text Box' : 'Add Text Box'}</h2>
         <TextField label="Width (%)" name="width" type="number" fullWidth margin="normal" value={textBoxProps.width} onChange={handleChange} />
         <TextField label="Height (%)" name="height" type="number" fullWidth margin="normal" value={textBoxProps.height} onChange={handleChange} />
-        <TextField label="Text" name="text" fullWidth margin="normal" value={textBoxProps.text} onChange={handleChange} />
+        <TextField label="Text" name="text" fullWidth margin="normal" value={textBoxProps.text} multiline minRows={4} onChange={handleChange} />
         <TextField label="Font Size (em)" name="fontSize" type="number" fullWidth margin="normal" value={textBoxProps.fontSize} onChange={handleChange} />
         <TextField label="Color (HEX)" name="color" fullWidth margin="normal" value={textBoxProps.color} onChange={handleChange} />
         {isEdit && (

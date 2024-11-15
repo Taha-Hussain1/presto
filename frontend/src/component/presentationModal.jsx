@@ -50,22 +50,29 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
       <Box className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 bg-white shadow-lg p-6 rounded-lg">
         <h2 className="text-xl font-semibold mb-4">Create New Presentation</h2>
         
-        <TextField
-          label="Name"
-          variant="outlined"
-          name="name"
-          value={newPresentation.name}
-          onChange={handleInputChange}
-          className="mb-4 w-full"
-        />
-        <TextField
-          label="Description"
-          variant="outlined"
-          name="description"
-          value={newPresentation.description}
-          onChange={handleInputChange}
-          className="mb-4 w-full"
-        />
+        <div className="mb-4">
+          <TextField
+            label="Name"
+            variant="outlined"
+            name="name"
+            value={newPresentation.name}
+            onChange={handleInputChange}
+            fullWidth
+          />
+        </div>
+        
+        <div className="mb-4">
+          <TextField
+            label="Description"
+            variant="outlined"
+            name="description"
+            value={newPresentation.description}
+            onChange={handleInputChange}
+            multiline
+            minRows={4}
+            fullWidth
+          />
+        </div>
 
         <div className="mb-4 text-center">
           <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>

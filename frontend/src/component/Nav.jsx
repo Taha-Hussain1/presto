@@ -13,9 +13,6 @@ function Nav ({ token, setToken, setStore }) {
       <ul className="flex items-center gap-12 font-semibold text-base">
         {token ? (
           <>  
-            <Link to="/dashboard">
-              <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer">Dashboard</li>
-            </Link>
             <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer">
               <Logout token={token} setToken={setToken} setStore={setStore} className="block w-full h-full" />
             </li>
