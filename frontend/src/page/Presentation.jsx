@@ -169,27 +169,14 @@ const Presentation = function ({ token, store, setStore }) {
   };  
 
 
-  const handleSaveElement = (updatedProps) => {
+  const handleSaveElement = (updatedProps, index) => {
     const slide = presentation.slides[currentSlideIndex];
-
-    let targetIndex = 0
-    if (updatedProps.type === 'textBox') {
-      targetIndex = editingIndex
-      setEditingIndex(null);
-    } else if (updatedProps.type === 'image') {
-      targetIndex = editingImageIndex
-      setEditingImageIndex(null);
-    } else if (updatedProps.type === 'video') {
-      targetIndex = editingVideoIndex
-      setEditingVideoIndex(null);
-    } else if (updatedProps.type === 'code') {
-      targetIndex = editingCodeBlockIndex
-      setEditingCodeBlockIndex(null);
-    }
-    const updatedElements = slide.elements.map((el, idx) =>
-      idx === targetIndex ? { ...el, ...updatedProps } : el
-    );
   
+    // Update the element at the specified index
+    const updatedElements = slide.elements.map((el, idx) =>
+      idx === index ? { ...el, ...updatedProps } : el
+    );
+    console.log(index)
     const updatedSlide = { ...slide, elements: updatedElements };
   
     const updatedPresentation = {
@@ -205,7 +192,6 @@ const Presentation = function ({ token, store, setStore }) {
     };
   
     reallySetStore(updatedStore);
-  
   };
 
   const handleDeleteElement = (index) => {
@@ -285,7 +271,7 @@ const Presentation = function ({ token, store, setStore }) {
         <TextBoxModal
           open={isTextBoxModalOpen}
           onClose={() => setIsTextBoxModalOpen(false)}
-          onSave={editingIndex !== null ? (data) => handleSaveElement(data, 'textbox') : handleAddElement}
+          onSave={editingIndex !== null ? (data) => handleSaveElement(data, editingIndex) : handleAddElement}
           textBoxProps={textBoxProps}
           setTextBoxProps={setTextBoxProps}
           isEdit={editingIndex}
@@ -293,7 +279,7 @@ const Presentation = function ({ token, store, setStore }) {
         <ImageModel
           open={isImageModalOpen}
           onClose={() => setIsImageModalOpen(false)}
-          onSave={editingImageIndex !== null ? (data) => handleSaveElement(data, 'image') : handleAddElement}
+          onSave={editingImageIndex !== null ? (data) => handleSaveElement(data, editingImageIndex) : handleAddElement}
           imageProps={imageProps}
           setImageProps={setImageProps}
           isEdit={editingImageIndex !== null}
@@ -301,7 +287,7 @@ const Presentation = function ({ token, store, setStore }) {
         <VideoModal
           open={isVideoModalOpen}
           onClose={() => setIsVideoModalOpen(false)}
-          onSave={editingVideoIndex !== null ? (data) => handleSaveElement(data, 'video') : handleAddElement}
+          onSave={editingVideoIndex !== null ? (data) => handleSaveElement(data, editingVideoIndex) : handleAddElement}
           videoProps={videoProps}
           setVideoProps={setVideoProps}
           isEdit={editingVideoIndex !== null}
@@ -309,7 +295,7 @@ const Presentation = function ({ token, store, setStore }) {
         <CodeBlockModal
           open={isCodeBlockModalOpen}
           onClose={() => setIsCodeBlockModalOpen(false)}
-          onSave={editingCodeBlockIndex !== null ? (data) => handleSaveElement(data, 'code') : handleAddElement}
+          onSave={editingCodeBlockIndex !== null ? (data) => handleSaveElement(data, editingCodeBlockIndex) : handleAddElement}
           codeBlockProps={codeBlockProps}
           setCodeBlockProps={setCodeBlockProps}
           isEdit={editingCodeBlockIndex !== null}
