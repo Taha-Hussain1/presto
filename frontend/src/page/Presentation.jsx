@@ -170,18 +170,20 @@ const Presentation = function ({ token, store, setStore }) {
 
 
   const handleSaveElement = (updatedProps, index) => {
-    const slide = presentation.slides[currentSlideIndex];
+    // Deep copy the current slide to avoid direct mutations
+    const updatedSlide = {
+      ...presentation.slides[currentSlideIndex],
+      elements: presentation.slides[currentSlideIndex].elements.map((el, idx) =>
+        idx === index ? { ...el, ...updatedProps } : el
+      ),
+    };
   
-    // Update the element at the specified index
-    const updatedElements = slide.elements.map((el, idx) =>
-      idx === index ? { ...el, ...updatedProps } : el
-    );
-    console.log(index)
-    const updatedSlide = { ...slide, elements: updatedElements };
-  
+    // Create a new updated presentations array with only the targeted slide updated
     const updatedPresentation = {
       ...presentation,
-      slides: presentation.slides.map((s, idx) => (idx === currentSlideIndex ? updatedSlide : s)),
+      slides: presentation.slides.map((slide, idx) =>
+        idx === currentSlideIndex ? updatedSlide : { ...slide }
+      ),
     };
   
     const updatedStore = {
@@ -193,7 +195,6 @@ const Presentation = function ({ token, store, setStore }) {
   
     reallySetStore(updatedStore);
   };
-
   const handleDeleteElement = (index) => {
     const slide = presentation.slides[currentSlideIndex];
     const updatedElements = slide.elements.filter((_, i) => i !== index);
