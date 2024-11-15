@@ -89,43 +89,57 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
     switch (element.type) {
       case 'textBox':
         return (
-          <div
-            ref={elementRef}
-            style={{
-              ...commonStyle,
+          <Rnd
+            default={{
+              x: (element.x / 100) * window.innerWidth,
+              y: (element.y / 100) * window.innerHeight,
               width: `${element.width}%`,
               height: `${element.height}%`,
+            }}
+            bounds="parent"
+            style={{
+              ...commonStyle,
               fontSize: `${element.fontSize}em`,
               color: element.color,
               border: '1px solid lightgrey',
               overflow: 'hidden',
               wordWrap: 'break-word',
-              cursor: isDragging ? 'grabbing' : 'grab',
+              cursor: 'move',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onMouseDown={handleMouseDown}
+            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
+            onResizeStop={(e, direction, ref, delta, position) => {
+              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
+            }}
           >
             {element.text}
-            {selected && renderCornerBoxes()}
-          </div>
+            {renderCornerMarkers()}
+          </Rnd>
         );
 
       case 'image':
         return (
-          <div
-            ref={elementRef}
-            style={{
-              ...commonStyle,
+          <Rnd
+            default={{
+              x: (element.x / 100) * window.innerWidth,
+              y: (element.y / 100) * window.innerHeight,
               width: `${element.width}%`,
               height: `${element.height}%`,
-              cursor: isDragging ? 'grabbing' : 'grab',
+            }}
+            bounds="parent"
+            style={{
+              ...commonStyle,
+              cursor: 'move',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onMouseDown={handleMouseDown}
+            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
+            onResizeStop={(e, direction, ref, delta, position) => {
+              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
+            }}
           >
             <img
               src={element.file}
@@ -136,25 +150,32 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
               }}
               onDragStart={(input) => input.preventDefault()}
             />
-            {selected && renderCornerBoxes()}
-          </div>
+            {renderCornerMarkers()}
+          </Rnd>
         );
 
       case 'video':
         return (
-          <div
-            ref={elementRef}
-            style={{
-              ...commonStyle,
+          <Rnd
+            default={{
+              x: (element.x / 100) * window.innerWidth,
+              y: (element.y / 100) * window.innerHeight,
               width: `${element.width}%`,
               height: `${element.height}%`,
-              border: '5px solid lightblue',
-              cursor: isDragging ? 'grabbing' : 'grab',
+            }}
+            bounds="parent"
+            style={{
+              ...commonStyle,
+              border: '10px solid #D3D3D3',
+              cursor: 'move',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onMouseDown={handleMouseDown}
+            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
+            onResizeStop={(e, direction, ref, delta, position) => {
+              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
+            }}
           >
             <iframe
               src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
@@ -162,34 +183,41 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) 
               allow="autoplay; encrypted-media"
               allowFullScreen
             />
-            {selected && renderCornerBoxes()}
-          </div>
+            {renderCornerMarkers()}
+          </Rnd>
         );
 
       case 'code':
         const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
         return (
-          <div
-            ref={elementRef}
-            style={{
-              ...commonStyle,
+          <Rnd
+            default={{
+              x: (element.x / 100) * window.innerWidth,
+              y: (element.y / 100) * window.innerHeight,
               width: `${element.width}%`,
               height: `${element.height}%`,
+            }}
+            bounds="parent"
+            style={{
+              ...commonStyle,
               overflow: 'auto',
               border: '1px solid lightgrey',
               fontSize: `${element.fontSize}em`,
-              cursor: isDragging ? 'grabbing' : 'grab',
+              cursor: 'move',
             }}
             onClick={handleClick}
             onDoubleClick={handleDoubleClick}
             onContextMenu={handleContextMenu}
-            onMouseDown={handleMouseDown}
+            onDragStop={(e, d) => handleSave(d.x, d.y, element.width, element.height)}
+            onResizeStop={(e, direction, ref, delta, position) => {
+              handleSave(position.x, position.y, ref.offsetWidth, ref.offsetHeight);
+            }}
           >
             <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
               {element.code}
             </SyntaxHighlighter>
-            {selected && renderCornerBoxes()}
-          </div>
+            {renderCornerMarkers()}
+          </Rnd>
         );
 
       default:
