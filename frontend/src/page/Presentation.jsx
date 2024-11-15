@@ -224,14 +224,16 @@ const Presentation = function ({ token, store, setStore }) {
     </>
   )
   return (
-    <div className="flex flex-col h-screen">
-      <div className="flex items-center justify-between w-full py-5 border-b border-gray-300 px-4 bg-blue-200">
+    <div className="flex flex-col h-screen overflow-auto">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row items-center justify-between w-full py-5 border-b border-gray-300 px-4 bg-blue-200">
         {/* Left Section: Back and Delete Buttons */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-4 mb-4 sm:mb-0">
           <Button
             variant="contained"
             color="primary"
             onClick={handleBack}
+            size="small"
           >
             Back
           </Button>
@@ -239,29 +241,36 @@ const Presentation = function ({ token, store, setStore }) {
             variant="contained"
             color="secondary"
             onClick={handleOpenDeleteDialog}
+            size="small"
           >
             Delete Presentation
           </Button>
         </div>
-        <h2 className="text-2xl font-bold text-gray-800 text-center flex-grow">
-          {presentation.name}
-          <IconButton onClick={handleOpenEditModal} className="ml-2">
-            <EditIcon />
-          </IconButton>
-        </h2>
+        
+        {/* Center Title */}
+        <div className="flex-grow text-center">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 inline-flex items-center">
+            {presentation.name}
+            <IconButton onClick={handleOpenEditModal} className="ml-2">
+              <EditIcon />
+            </IconButton>
+          </h2>
+        </div>
       </div>
-          <DeletePresentationModal
-            open={isDeleteModalOpen}
-            onClose={handleCloseDeleteDialog}
-            onConfirm={handleDeletePresentation}
-          />
-          <EditPresentationModal
-            open={isEditModalOpen}
-            onClose={handleCloseEditModal}
-            onSave={handleSaveChanges}
-            initialTitle={presentation.name}
-            initialThumbnail={presentation.thumbnail}
-          />
+      
+      {/* Delete and Edit Modals */}
+      <DeletePresentationModal
+        open={isDeleteModalOpen}
+        onClose={handleCloseDeleteDialog}
+        onConfirm={handleDeletePresentation}
+      />
+      <EditPresentationModal
+        open={isEditModalOpen}
+        onClose={handleCloseEditModal}
+        onSave={handleSaveChanges}
+        initialTitle={presentation.name}
+        initialThumbnail={presentation.thumbnail}
+      />
 
       <div className="flex flex-1 overflow-hidden bg-gray-100">
         {/* Side Bar */}
