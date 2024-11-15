@@ -8,6 +8,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: element.x, y: element.y });
   const elementRef = useRef(null);
+  let newPosX; let newPosY;
   const startDragPosition = useRef({ x: 0, y: 0 });
 
   const commonStyle = {
@@ -68,20 +69,23 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
       newY = Math.max(0, Math.min(newY, 100 - elementHeightPercent));
 
       setPosition({ x: newX, y: newY });
+      newPosX = newX;  newPosY = newY;
     }
   };
 
   const handleMouseUp = () => {
     if (isDragging) {
       setIsDragging(false);
-      const updatedElement = {
+      handleSave ({
         ...element,
-        x: position.x,
-        y: position.y,
-      };
-      console.log(updatedElement);
-      handleSaveElement(updatedElement);
+        x: newPosX,
+        y: newPosY,
+      })
     }
+  };
+
+  const handleSave = (updatedProps) => {
+    handleSaveElement(updatedProps, index); // Pass the index directly here
   };
 
   useEffect(() => {

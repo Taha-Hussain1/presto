@@ -195,6 +195,7 @@ const Presentation = function ({ token, store, setStore }) {
   
     reallySetStore(updatedStore);
   };
+  
   const handleDeleteElement = (index) => {
     const slide = presentation.slides[currentSlideIndex];
     const updatedElements = slide.elements.filter((_, i) => i !== index);
