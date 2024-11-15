@@ -14,7 +14,7 @@ function PresentationList( {store} ) {
             {presentation.thumbnail && (
               <img
                 src={presentation.thumbnail}
-                alt={`${presentation.name} thumbnail`}
+                alt={`thumbnail for presentation: ${presentation.name}`}
                 className="h-48 w-full"
               />
             )}
