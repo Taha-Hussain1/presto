@@ -88,42 +88,42 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
     );
   };
 
-    // Touch events for mobile
-    const handleTouchStart = (e) => {
-      // Start a timeout for long press (right-click)
-      longPressTimeoutRef.current = setTimeout(() => {
-        handleContextMenu(e);
-      }, 3000);
+  // Touch events for mobile
+  const handleTouchStart = (e) => {
+    // Start a timeout for long press (right-click)
+    longPressTimeoutRef.current = setTimeout(() => {
+      handleContextMenu(e);
+    }, 3000);
   
-      // Detect double-tap
-      if (tapTimeoutRef.current) {
-        clearTimeout(tapTimeoutRef.current);
+    // Detect double-tap
+    if (tapTimeoutRef.current) {
+      clearTimeout(tapTimeoutRef.current);
+      tapTimeoutRef.current = null;
+      handleDoubleClick();
+    } else {
+      // Otherwise, it's a single tap, set a timeout to recognize a double-tap
+      tapTimeoutRef.current = setTimeout(() => {
+        handleClick(e);
         tapTimeoutRef.current = null;
-        handleDoubleClick();
-      } else {
-        // Otherwise, it's a single tap, set a timeout to recognize a double-tap
-        tapTimeoutRef.current = setTimeout(() => {
-          handleClick(e);
-          tapTimeoutRef.current = null;
-        }, 300); // 300 ms delay to detect double-tap
-      }
-    };
+      }, 300); // 300 ms delay to detect double-tap
+    }
+  };
   
-    const handleTouchEnd = () => {
-      // Clear the long-press timeout if touch ends before it triggers
-      if (longPressTimeoutRef.current) {
-        clearTimeout(longPressTimeoutRef.current);
-        longPressTimeoutRef.current = null;
-      }
-    };
+  const handleTouchEnd = () => {
+    // Clear the long-press timeout if touch ends before it triggers
+    if (longPressTimeoutRef.current) {
+      clearTimeout(longPressTimeoutRef.current);
+      longPressTimeoutRef.current = null;
+    }
+  };
 
   const renderCornerMarkers = () => {
     if (!selected) return null;
     return (
       <>
         <div style={{ ...cornerMarkerStyle, 
-        top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
-        left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+          top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+          left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
         }} />
 
         <div style={{ ...cornerMarkerStyle, 
@@ -153,129 +153,129 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
 
   const renderContent = () => {
     switch (element.type) {
-      case 'textBox':
-        return (
-          <Rnd
-            position={position}
-            size={size}
-            onDragStop={handleDragStop}
-            onResizeStop={handleResizeStop}
-            bounds="parent"
-            style={{
-              ...commonStyle,
-              fontSize: `${element.fontSize}em`,
-              color: element.color,
-              border: '1px solid lightgrey',
-              overflow: 'hidden',
-              wordWrap: 'break-word',
-              cursor: 'move',
-            }}
-            onClick={handleClick}
-            onDoubleClick={handleDoubleClick}
-            onContextMenu={handleContextMenu}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}      
-            ref={elementRef}
-          >
-            {element.text}
-            {renderCornerMarkers()}
-          </Rnd>
-        );
+    case 'textBox':
+      return (
+        <Rnd
+          position={position}
+          size={size}
+          onDragStop={handleDragStop}
+          onResizeStop={handleResizeStop}
+          bounds="parent"
+          style={{
+            ...commonStyle,
+            fontSize: `${element.fontSize}em`,
+            color: element.color,
+            border: '1px solid lightgrey',
+            overflow: 'hidden',
+            wordWrap: 'break-word',
+            cursor: 'move',
+          }}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}      
+          ref={elementRef}
+        >
+          {element.text}
+          {renderCornerMarkers()}
+        </Rnd>
+      );
 
-      case 'image':
-        return (
-          <Rnd
-            position={position}
-            size={size}
-            onDragStop={handleDragStop}
-            onResizeStop={handleResizeStop}
-            bounds="parent"
+    case 'image':
+      return (
+        <Rnd
+          position={position}
+          size={size}
+          onDragStop={handleDragStop}
+          onResizeStop={handleResizeStop}
+          bounds="parent"
+          style={{
+            ...commonStyle,
+            cursor: 'move',
+          }}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}   
+          ref={elementRef}
+        >
+          <img
+            src={element.file}
+            alt={element.alt}
             style={{
-              ...commonStyle,
-              cursor: 'move',
+              width: '100%',
+              height: '100%',
             }}
-            onClick={handleClick}
-            onDoubleClick={handleDoubleClick}
-            onContextMenu={handleContextMenu}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}   
-            ref={elementRef}
-          >
-            <img
-              src={element.file}
-              alt={element.alt}
-              style={{
-                width: '100%',
-                height: '100%',
-              }}
-              onDragStart={(input) => input.preventDefault()}
-            />
-            {renderCornerMarkers()}
-          </Rnd>
-        );
+            onDragStart={(input) => input.preventDefault()}
+          />
+          {renderCornerMarkers()}
+        </Rnd>
+      );
 
-      case 'video':
-        return (
-          <Rnd
-            position={position}
-            size={size}
-            onDragStop={handleDragStop}
-            onResizeStop={handleResizeStop}
-            bounds="parent"
-            style={{
-              ...commonStyle,
-              border: '10px solid #D3D3D3',
-              cursor: 'move',
-            }}
-            onClick={handleClick}
-            onDoubleClick={handleDoubleClick}
-            onContextMenu={handleContextMenu}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}   
-            ref={elementRef}
-          >
-            <iframe
-              src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
-              style={{ width: '100%', height: '100%' }}
-              allow="autoplay; encrypted-media"
-              allowFullScreen
-            />
-            {renderCornerMarkers()}
-          </Rnd>
-        );
+    case 'video':
+      return (
+        <Rnd
+          position={position}
+          size={size}
+          onDragStop={handleDragStop}
+          onResizeStop={handleResizeStop}
+          bounds="parent"
+          style={{
+            ...commonStyle,
+            border: '10px solid #D3D3D3',
+            cursor: 'move',
+          }}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}   
+          ref={elementRef}
+        >
+          <iframe
+            src={`${element.url}${element.autoplay ? (element.url.includes('?') ? '&' : '?') + 'autoplay=1' : ''}`}
+            style={{ width: '100%', height: '100%' }}
+            allow="autoplay; encrypted-media"
+            allowFullScreen
+          />
+          {renderCornerMarkers()}
+        </Rnd>
+      );
 
-      case 'code':
-        const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
-        return (
-          <Rnd
-            position={position}
-            size={size}
-            onDragStop={handleDragStop}
-            onResizeStop={handleResizeStop}
-            bounds="parent"
-            style={{
-              ...commonStyle,
-              overflow: 'auto',
-              border: '1px solid lightgrey',
-              fontSize: `${element.fontSize}em`,
-              cursor: 'move',
-            }}
-            onClick={handleClick}
-            onDoubleClick={handleDoubleClick}
-            onContextMenu={handleContextMenu}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}   
-            ref={elementRef}
-          >
-            <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
-              {element.code}
-            </SyntaxHighlighter>
-            {renderCornerMarkers()}
-          </Rnd>
-        );
+    case 'code':
+      const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
+      return (
+        <Rnd
+          position={position}
+          size={size}
+          onDragStop={handleDragStop}
+          onResizeStop={handleResizeStop}
+          bounds="parent"
+          style={{
+            ...commonStyle,
+            overflow: 'auto',
+            border: '1px solid lightgrey',
+            fontSize: `${element.fontSize}em`,
+            cursor: 'move',
+          }}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}   
+          ref={elementRef}
+        >
+          <SyntaxHighlighter language={detectedLanguage} style={solarizedlight} showLineNumbers wrapLongLines>
+            {element.code}
+          </SyntaxHighlighter>
+          {renderCornerMarkers()}
+        </Rnd>
+      );
 
-      default:
-        return null;
+    default:
+      return null;
     }
   };
 
