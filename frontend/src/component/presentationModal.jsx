@@ -10,10 +10,14 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
     description: '',
     thumbnail: defaultThumbnail,
   });
+  const [error, setError] = useState('');
 
   const handleInputChange = (input) => {
     const { name, value } = input.target;
     setNewPresentation((prev) => ({ ...prev, [name]: value }));
+    if (name === 'name' && value.trim()) {
+      setError(''); 
+    }
   };
 
   const handleFileChange = (input) => {
@@ -46,10 +50,25 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
-      <Box className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 bg-white shadow-lg p-6 rounded-lg">
-        <h2 className="text-xl font-semibold mb-4">Create New Presentation</h2>
-        
+    <Modal
+      open={open}
+      onClose={onClose}
+      aria-labelledby="presentation-modal-title"
+      aria-describedby="presentation-modal-description"
+      aria-modal="true"
+    >
+      <Box
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 bg-white shadow-lg p-6 rounded-lg"
+        role="dialog"
+        aria-labelledby="presentation-modal-title"
+        aria-describedby="presentation-modal-description"
+      >
+        <h2 id="presentation-modal-title" className="text-xl font-semibold mb-4">
+          Create New Presentation
+        </h2>
+        <p id="presentation-modal-description" className="sr-only">
+          Enter the details for the new presentation, including name, description, and an optional thumbnail image.
+        </p>        
         <div className="mb-4">
           <TextField
             label="Name"
@@ -58,9 +77,14 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
             value={newPresentation.name}
             onChange={handleInputChange}
             fullWidth
+            required
+            error={!!error}
+            helperText={error}
+            aria-required="true"
+            aria-describedby="name-error"
           />
         </div>
-        
+
         <div className="mb-4">
           <TextField
             label="Description"
@@ -94,13 +118,23 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
           accept="image/*"
           onChange={handleFileChange}
           className="mb-4 w-full"
+          aria-label="Upload thumbnail image"
         />
         
         <div className="flex space-x-4">
-          <Button variant="contained" color="primary" onClick={handleCreatePresentation}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleCreatePresentation}
+            aria-label="Create presentation"
+          >
             Create
           </Button>
-          <Button variant="text" onClick={onClose}>
+          <Button
+            variant="text"
+            onClick={onClose}
+            aria-label="Cancel creation of presentation"
+          >
             Cancel
           </Button>
         </div>
