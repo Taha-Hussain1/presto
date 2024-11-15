@@ -1,7 +1,9 @@
-import React from 'react';
+import { React, useState } from 'react';
 import { Modal, TextField, Button, Checkbox, FormControlLabel } from '@mui/material';
 
 const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }) => {
+  const [errors, setErrors] = useState({});
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setVideoProps((prev) => ({
@@ -12,86 +14,119 @@ const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }
   };
 
   const handleSave = () => {
-    onSave(videoProps);
-    onClose();
+    if (validateFields()) {
+      onSave(videoProps);
+      onClose();
+    }
   };
 
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      aria-labelledby="video-modal-title"
+      aria-describedby="video-modal-description"
+      aria-modal="true"
+    >
       <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20">
-        <h2 className="text-xl font-bold mb-4">{isEdit ? 'Edit Video' : 'Add Video'}</h2>
-        
+        <h2 id="video-modal-title" className="text-xl font-bold mb-4">
+          {isEdit ? 'Edit Video' : 'Add Video'}
+        </h2>
+        <p id="video-modal-description" className="sr-only">
+          {isEdit
+            ? 'Edit the properties of the video such as width, height, URL, and position.'
+            : 'Add a new video with properties like width, height, URL, and optional autoplay.'}
+        </p> 
+        <form onSubmit={(e) => e.preventDefault()}>       
         <TextField
-          label="Width (%)"
-          name="width"
-          type="number"
-          fullWidth
-          margin="normal"
-          value={videoProps.width}
-          onChange={handleChange}
-        />
-        
-        <TextField
-          label="Height (%)"
-          name="height"
-          type="number"
-          fullWidth
-          margin="normal"
-          value={videoProps.height}
-          onChange={handleChange}
-        />
-        
-        <TextField
-          label="Video URL"
-          name="url"
-          type="text"
-          fullWidth
-          margin="normal"
-          value={videoProps.url}
-          onChange={handleChange}
-        />
-        
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={videoProps.autoplay}
-              onChange={handleChange}
-              name="autoplay"
-            />
-          }
-          label="Autoplay"
-        />
-        
-        {isEdit && (
-          <>
-            <TextField
-              label="X Position (0-100)"
-              name="x"
-              type="number"
-              fullWidth
-              margin="normal"
-              value={videoProps.x}
-              onChange={handleChange}
-            />
-            
-            <TextField
-              label="Y Position (0-100)"
-              name="y"
-              type="number"
-              fullWidth
-              margin="normal"
-              value={videoProps.y}
-              onChange={handleChange}
-            />
-          </>
-        )}
-        
-        <div className="flex justify-end mt-4">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={() => handleSave()} color="primary">
-            {isEdit ? 'Save' : 'Add'}
-          </Button>
-        </div>
+            label="Width (%)"
+            name="width"
+            type="number"
+            fullWidth
+            margin="normal"
+            value={videoProps.width}
+            onChange={handleChange}
+            error={!!errors.width}
+            helperText={errors.width}
+            aria-label="Video width as a percentage"
+          />
+          
+          <TextField
+            label="Height (%)"
+            name="height"
+            type="number"
+            fullWidth
+            margin="normal"
+            value={videoProps.height}
+            onChange={handleChange}
+            error={!!errors.height}
+            helperText={errors.height}
+            aria-label="Video height as a percentage"
+          />
+          
+          <TextField
+            label="Video URL"
+            name="url"
+            type="text"
+            fullWidth
+            margin="normal"
+            value={videoProps.url}
+            onChange={handleChange}
+            error={!!errors.url}
+            helperText={errors.url}
+            aria-label="Video URL"
+            placeholder="Enter a valid video URL (e.g., .mp4, .webm, .ogg)"
+          />
+          
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={videoProps.autoplay}
+                onChange={handleChange}
+                name="autoplay"
+                aria-label="Autoplay video"
+              />
+            }
+            label="Autoplay"
+          />
+          
+          {isEdit && (
+            <>
+              <TextField
+                label="X Position (0-100)"
+                name="x"
+                type="number"
+                fullWidth
+                margin="normal"
+                value={videoProps.x}
+                onChange={handleChange}
+                error={!!errors.x}
+                helperText={errors.x}
+                aria-label="X position of the video as a percentage"
+              />
+              
+              <TextField
+                label="Y Position (0-100)"
+                name="y"
+                type="number"
+                fullWidth
+                margin="normal"
+                value={videoProps.y}
+                onChange={handleChange}
+                error={!!errors.y}
+                helperText={errors.y}
+                aria-label="Y position of the video as a percentage"
+              />
+            </>
+          )}
+          
+          <div className="flex justify-end mt-4">
+            <Button onClick={onClose} aria-label="Cancel video addition or edit">Cancel</Button>
+            <Button onClick={handleSave} color="primary" aria-label={isEdit ? "Save changes to video" : "Add new video"}>
+              {isEdit ? 'Save' : 'Add'}
+            </Button>
+          </div>
+        </form>
       </div>
     </Modal>
   );
