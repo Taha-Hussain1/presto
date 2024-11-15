@@ -67,7 +67,7 @@ const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }
             : 'Add a new video with properties like width, height, URL, and optional autoplay.'}
         </p> 
         <form onSubmit={(e) => e.preventDefault()}>       
-        <TextField
+          <TextField
             label="Width (%)"
             name="width"
             type="number"
