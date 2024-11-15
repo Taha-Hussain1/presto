@@ -20,6 +20,35 @@ const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }
     }
   };
 
+  const validateFields = () => {
+    const newErrors = {};
+
+    // Width and Height Validation
+    if (videoProps.width < 0 || videoProps.width > 100) {
+      newErrors.width = 'Width must be between 0 and 100.';
+    }
+    if (videoProps.height < 0 || videoProps.height > 100) {
+      newErrors.height = 'Height must be between 0 and 100.';
+    }
+
+    // X and Y Position Validation (only for editing)
+    if (isEdit) {
+      if (videoProps.x < 0 || videoProps.x > 100) {
+        newErrors.x = 'X Position must be between 0 and 100.';
+      }
+      if (videoProps.y < 0 || videoProps.y > 100) {
+        newErrors.y = 'Y Position must be between 0 and 100.';
+      }
+    }
+
+    // Video URL Validation
+    if (!videoProps.url) {
+      newErrors.url = 'Please provide a video URL.';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   return (
     <Modal
       open={open}
