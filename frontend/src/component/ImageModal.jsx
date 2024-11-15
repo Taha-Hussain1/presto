@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Modal, TextField, Button, useTheme, useMediaQuery } from '@mui/material';
 
 const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }) => {

@@ -9,16 +9,12 @@ const Logout = ({ token, setToken, setStore }) => {
     axios.post('http://localhost:5005/admin/auth/logout', {}, {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then((response) => {
+      .then(() => {
         localStorage.removeItem('token');
         setToken(null);
         setStore(null);
         navigate('/login');
       })
-      .catch((error) => {
-        console.log(error);
-        alert(error.response.data.error);
-      });
   }
 
   return <button onClick={logout}>Logout</button>;

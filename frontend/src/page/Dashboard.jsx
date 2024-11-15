@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
-import { Modal, Box, Button, TextField } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Button } from '@mui/material';
 import PresentationModal from '../component/presentationModal';
 import PresentationList from '../component/PresentationList';
 
@@ -15,12 +14,9 @@ const Dashboard = function ({ token, store, setStore }) {
     }, {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then((response) => {
+      .then(() => {
         setStore(newStore);
       })
-      .catch((error) => {
-        alert(error.response.data.error);
-      });
   }
 
   const handleOpenModal = () => setIsNewModalOpen(true);

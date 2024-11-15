@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { React, useState, useEffect, useRef } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
@@ -244,7 +244,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
         </Rnd>
       );
 
-    case 'code':
+    case 'code': {
       const detectedLanguage = hljs.highlightAuto(element.code).language || 'plaintext';
       return (
         <Rnd
@@ -273,7 +273,8 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
           {renderCornerMarkers()}
         </Rnd>
       );
-
+    }
+    
     default:
       return null;
     }

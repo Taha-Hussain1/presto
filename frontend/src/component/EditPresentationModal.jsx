@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Modal, Box, TextField, Button } from '@mui/material';
 
 const EditPresentationModal = ({ open, onClose, onSave, initialTitle, initialThumbnail }) => {

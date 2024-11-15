@@ -1,5 +1,5 @@
-import { React, useState } from 'react';
-import { Modal, TextField, Button, MenuItem } from '@mui/material';
+import { useState } from 'react';
+import { Modal, TextField, Button } from '@mui/material';
 
 const CodeBlockModal = ({ open, onClose, onSave, codeBlockProps, setCodeBlockProps, isEdit }) => {
   const [errors, setErrors] = useState({});

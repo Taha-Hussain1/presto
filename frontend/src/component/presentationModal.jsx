@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal, Box, Button, TextField } from '@mui/material';
 import { v4 } from 'uuid';
 
@@ -33,7 +33,7 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
 
   const handleCreatePresentation = (e) => {
     e.preventDefault();
-    
+
     if (!newPresentation.name.trim()) {
       alert("The Name field is required.");
       return;

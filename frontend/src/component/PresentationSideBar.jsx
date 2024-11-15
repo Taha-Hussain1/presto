@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button } from '@mui/material';
 
 const PresentationSideBar = ( { setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, setIsImageModalOpen, setImageProps, setEditingImageIndex, 

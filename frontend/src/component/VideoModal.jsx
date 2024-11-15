@@ -1,4 +1,4 @@
-import { React, useState } from 'react';
+import { useState } from 'react';
 import { Modal, TextField, Button, Checkbox, FormControlLabel } from '@mui/material';
 
 const VideoModal = ({ open, onClose, onSave, videoProps, setVideoProps, isEdit }) => {

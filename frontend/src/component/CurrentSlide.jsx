@@ -1,8 +1,8 @@
-import React, { useRef, useEffect } from 'react';
-import { Button, TextField } from '@mui/material';
+import { useRef, useEffect } from 'react';
+import { Button } from '@mui/material';
 import RenderElement from './RenderElement';
 
-function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, reallySetStore,
+function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide,
   setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
   setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex,
   setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) {

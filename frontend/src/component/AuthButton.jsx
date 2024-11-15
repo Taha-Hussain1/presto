@@ -1,5 +1,3 @@
-import React from 'react';
-
 function AuthButton({ type = 'button', children, onClick, className = '' }) {
   return (
     <button

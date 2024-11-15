@@ -1,5 +1,3 @@
-import React from 'react';
-
 function TextInput({ type = 'text', id, value, onChange, placeholder }) {
   return (
     <input

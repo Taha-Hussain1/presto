@@ -4,7 +4,7 @@ import TextInput from '../component/TextInput';
 import AuthButton from '../component/AuthButton';
 import AuthContainer from '../component/AuthContainer';
 
-function Register({ token, handleSuccess }) {
+function Register({ handleSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');

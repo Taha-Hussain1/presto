@@ -1,5 +1,3 @@
-import React from 'react';
-
 function AuthContainer({ children }) {
   return (
     <div className="flex items-start justify-center min-h-screen bg-gray-100 pt-16">
