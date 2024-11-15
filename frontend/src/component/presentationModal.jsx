@@ -31,7 +31,9 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
     }
   };
 
-  const handleCreatePresentation = () => {
+  const handleCreatePresentation = (e) => {
+    e.preventDefault();
+    
     if (!newPresentation.name.trim()) {
       alert("The Name field is required.");
       return;
@@ -69,75 +71,77 @@ const PresentationModal = ({ open, onClose, onCreate }) => {
         <p id="presentation-modal-description" className="sr-only">
           Enter the details for the new presentation, including name, description, and an optional thumbnail image.
         </p>        
-        <div className="mb-4">
-          <TextField
-            label="Name"
-            variant="outlined"
-            name="name"
-            value={newPresentation.name}
-            onChange={handleInputChange}
-            fullWidth
-            required
-            error={!!error}
-            helperText={error}
-            aria-required="true"
-            aria-describedby="name-error"
-          />
-        </div>
-
-        <div className="mb-4">
-          <TextField
-            label="Description"
-            variant="outlined"
-            name="description"
-            value={newPresentation.description}
-            onChange={handleInputChange}
-            multiline
-            minRows={4}
-            fullWidth
-          />
-        </div>
-
-        <div className="mb-4 text-center">
-          <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>
-          {newPresentation.thumbnail ? (
-            <img 
-              src={newPresentation.thumbnail} 
-              alt="Thumbnail Preview" 
-              className="w-full max-w-xs h-36 object-cover rounded-md" 
+        <form onSubmit={handleCreatePresentation}>
+          <div className="mb-4">
+            <TextField
+              label="Name"
+              variant="outlined"
+              name="name"
+              value={newPresentation.name}
+              onChange={handleInputChange}
+              fullWidth
+              required
+              error={!!error}
+              helperText={error}
+              aria-required="true"
+              aria-describedby="name-error"
             />
-          ) : (
-            <div className="w-full max-w-xs h-36 flex items-center justify-center bg-gray-300 text-gray-600 rounded-md">
-              No Thumbnail Available
-            </div>
-          )}
-        </div>
+          </div>
 
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleFileChange}
-          className="mb-4 w-full"
-          aria-label="Upload thumbnail image"
-        />
-        
-        <div className="flex space-x-4">
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleCreatePresentation}
-            aria-label="Create presentation"
-          >
-            Create
-          </Button>
-          <Button
-            variant="text"
-            onClick={onClose}
-            aria-label="Cancel creation of presentation"
-          >
-            Cancel
-          </Button>
-        </div>
+          <div className="mb-4">
+            <TextField
+              label="Description"
+              variant="outlined"
+              name="description"
+              value={newPresentation.description}
+              onChange={handleInputChange}
+              multiline
+              minRows={4}
+              fullWidth
+            />
+          </div>
+
+          <div className="mb-4 text-center">
+            <h3 className="text-lg font-medium mb-2">Thumbnail Preview</h3>
+            {newPresentation.thumbnail ? (
+              <img 
+                src={newPresentation.thumbnail} 
+                alt="Thumbnail Preview" 
+                className="w-full max-w-xs h-36 object-cover rounded-md" 
+              />
+            ) : (
+              <div className="w-full max-w-xs h-36 flex items-center justify-center bg-gray-300 text-gray-600 rounded-md">
+                No Thumbnail Available
+              </div>
+            )}
+          </div>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="mb-4 w-full"
+            aria-label="Upload thumbnail image"
+          />
+          
+          <div className="flex space-x-4">
+            <Button
+              variant="contained"
+              color="primary"
+              type="submit"   
+              aria-label="Create presentation"
+            >
+              Create
+            </Button>
+            <Button
+              variant="text"
+              onClick={onClose}
+              aria-label="Cancel creation of presentation"
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
       </Box>
     </Modal>
   );
