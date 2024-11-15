@@ -79,12 +79,12 @@ const Presentation = function ({ token, store, setStore }) {
     }, {
       headers: { Authorization: `Bearer ${token}` }
     })
-    .then(() => {
-      setStore(newStore);
-    })
-    .catch((error) => {
-      alert(error.response?.data?.error || "Failed to save changes.");
-    });
+      .then(() => {
+        setStore(newStore);
+      })
+      .catch((error) => {
+        alert(error.response?.data?.error || "Failed to save changes.");
+      });
   };
 
   const handleDeletePresentation = () => {

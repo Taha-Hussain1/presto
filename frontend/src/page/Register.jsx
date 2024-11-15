@@ -18,12 +18,12 @@ function Register({ token, handleSuccess }) {
       password: password,
       name: name,
     })
-    .then(function (response) {
-      handleSuccess(response.data.token);
-    })
-    .catch(function (error) {
-      setErrorMessage(error.response.data.error); 
-    });
+      .then((response) => {
+        handleSuccess(response.data.token);
+      })
+      .catch((error) => {
+        setErrorMessage(error.response.data.error); 
+      });
   }
   return (
     <AuthContainer>

@@ -15,12 +15,12 @@ const Dashboard = function ({ token, store, setStore }) {
     }, {
       headers: { Authorization: `Bearer ${token}` }
     })
-    .then(function (response) {
-      setStore(newStore);
-    })
-    .catch(function (error) {
-      alert(error.response.data.error);
-    });
+      .then((response) => {
+        setStore(newStore);
+      })
+      .catch((error) => {
+        alert(error.response.data.error);
+      });
   }
 
   const handleOpenModal = () => setIsNewModalOpen(true);
