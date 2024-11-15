@@ -38,19 +38,28 @@ const Dashboard = function ({ token, store, setStore }) {
   };
 
   return ( 
-    <div className="p-8 flex">
-      <div className="w-1/4">
-        <h1 className="text-4xl font-semibold text-gray-700 mb-5">Dashboard</h1>
-
-        <Button variant="contained" color="primary" onClick={handleOpenModal}>New Presentation</Button>
-
+    <div className="p-4 md:p-8 flex flex-col md:flex-row items-start md:items-center">
+      <div className="w-full md:w-1/4 mb-4 md:mb-0">
+        <h1 className="text-3xl md:text-4xl font-semibold text-gray-700 mb-5 text-center md:text-left">Dashboard</h1>
+        <div className="flex justify-center md:justify-start">
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleOpenModal}
+            className="w-full md:w-auto"
+          >
+            New Presentation
+          </Button>
+        </div>
         <PresentationModal
           open={isNewModalOpen}
           onClose={handleCloseModal}
           onCreate={handleCreatePresentation}
         />
       </div>
-      <PresentationList store={store}></PresentationList>
+      <div className="w-full md:w-3/4">
+        <PresentationList store={store} />
+      </div>    
     </div>
   );
 };
