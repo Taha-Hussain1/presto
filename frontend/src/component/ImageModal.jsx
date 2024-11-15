@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Modal, TextField, Button } from '@mui/material';
+import { Modal, TextField, Button, useTheme, useMediaQuery } from '@mui/material';
 
 const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }) => {
   const [errors, setErrors] = useState({});
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const validateFields = () => {
     const newErrors = {};
@@ -71,7 +73,13 @@ const ImageModal = ({ open, onClose, onSave, imageProps, setImageProps, isEdit }
       aria-describedby="image-modal-description"
       aria-modal="true"
     >
-      <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20">
+      <div className="p-4 bg-white rounded shadow-lg max-w-md mx-auto mt-20" 
+        style={{
+          maxWidth: isMobile ? '90%' : '500px', // Responsive width
+          width: '100%',
+          maxHeight: '90vh', // Maximum height for scrollability
+          overflowY: 'auto', // Enables scrolling within the modal
+        }}>
         <h2 className="text-xl font-bold mb-4">{isEdit ? 'Edit Image' : 'Add Image'}</h2>
 
         {/* Image Size Inputs */}
