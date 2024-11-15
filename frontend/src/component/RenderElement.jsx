@@ -1,20 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
+import { Rnd } from 'react-rnd';
 
-const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, slideRef }) => {
+const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement }) => {
   const [selected, setSelected] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [position, setPosition] = useState({ x: element.x, y: element.y });
-  const elementRef = useRef(null);
-  let newPosX; let newPosY;
-  const startDragPosition = useRef({ x: 0, y: 0 });
 
   const commonStyle = {
-    position: 'absolute',
-    top: `${position.y}%`,
-    left: `${position.x}%`,
     zIndex: index + 1,
   };
 
@@ -24,9 +17,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
   };
 
   const handleOutsideClick = (e) => {
-    if (elementRef.current && !elementRef.current.contains(e.target)) {
-      setSelected(false);
-    }
+    setSelected(false);
   };
 
   useEffect(() => {
@@ -45,96 +36,53 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
     onDelete(index);
   };
 
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    const slideRect = slideRef.current.getBoundingClientRect();
-    startDragPosition.current = {
-      x: e.clientX - slideRect.left - (position.x / 100) * slideRect.width,
-      y: e.clientY - slideRect.top - (position.y / 100) * slideRect.height,
-    };
-    e.stopPropagation();
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging && slideRef.current) {
-      const slideRect = slideRef.current.getBoundingClientRect();
-
-      let newX = ((e.clientX - slideRect.left - startDragPosition.current.x) / slideRect.width) * 100;
-      let newY = ((e.clientY - slideRect.top - startDragPosition.current.y) / slideRect.height) * 100;
-
-      const elementWidthPercent = (elementRef.current.offsetWidth / slideRect.width) * 100;
-      const elementHeightPercent = (elementRef.current.offsetHeight / slideRect.height) * 100;
-
-      newX = Math.max(0, Math.min(newX, 100 - elementWidthPercent));
-      newY = Math.max(0, Math.min(newY, 100 - elementHeightPercent));
-
-      setPosition({ x: newX, y: newY });
-      newPosX = newX;  newPosY = newY;
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (isDragging) {
-      setIsDragging(false);
-      handleSave ({
+  const handleSave = (x, y, width, height) => {
+    console.log(x, y, width, height)
+    handleSaveElement(
+      {
         ...element,
-        x: newPosX,
-        y: newPosY,
-      })
-    }
+        x: (x / window.innerWidth) * 100,
+        y: (y / window.innerHeight) * 100,
+        width: (width / window.innerWidth) * 100,
+        height: (height / window.innerHeight) * 100,
+      },
+      index
+    );
+    console.log(x, y, width, height)
   };
 
-  const handleSave = (updatedProps) => {
-    handleSaveElement(updatedProps, index); // Pass the index directly here
+  const renderCornerMarkers = () => {
+    if (!selected) return null;
+    return (
+      <>
+        <div style={{ ...cornerMarkerStyle, 
+        top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+        left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+        }} />
+
+        <div style={{ ...cornerMarkerStyle, 
+          top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+          right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+        }} />
+
+        <div style={{ ...cornerMarkerStyle, 
+          bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+          left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px',      
+        }} />
+
+        <div style={{ ...cornerMarkerStyle, 
+          bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px', 
+          right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-5px',      
+        }} />
+      </>
+    );
   };
 
-  useEffect(() => {
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging]);
-
-  const renderCornerBoxes = () => (
-    <>
-      {['topLeft', 'topRight', 'bottomLeft', 'bottomRight'].map((position) => (
-        <div
-          key={position}
-          style={{
-            position: 'absolute',
-            width: '5px',
-            height: '5px',
-            backgroundColor: 'black',
-            ...cornerBoxStyles[position],
-          }}
-        />
-      ))}
-    </>
-  );
-
-  const cornerBoxStyles = {
-    topLeft: { 
-      top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      cursor: 'nwse-resize' 
-    },
-    topRight: { 
-      top: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      cursor: 'nesw-resize' 
-    },
-    bottomLeft: { 
-      bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      left: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      cursor: 'nesw-resize' 
-    },
-    bottomRight: { 
-      bottom: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      right: element.type === 'textBox' || element.type === 'code' ? '0px' : '-3px', 
-      cursor: 'nwse-resize' 
-    },
+  const cornerMarkerStyle = {
+    position: 'absolute',
+    width: '5px',
+    height: '5px',
+    backgroundColor: 'black',
   };
 
   const renderContent = () => {
