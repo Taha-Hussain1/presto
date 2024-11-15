@@ -4,7 +4,7 @@ import Logout from './Logout';
 function Nav ({ token, setToken, setStore }) {
   const location = useLocation();
   // Dont display Navbar on presentation slides
-  if (location.pathname.includes('/presentation')) {
+  if (location.pathname.includes('/presentation') || location.pathname === '/') {
     return null;
   }
 
@@ -22,6 +22,9 @@ function Nav ({ token, setToken, setStore }) {
           </>
         ) : (
           <>
+            <Link to="/">
+              <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer">Home</li>
+            </Link>
             <Link to="/register">
               <li className="p-3 hover:bg-sky-400 hover:text-white rounded-md transition-all cursor-pointer ">Register</li>
             </Link>

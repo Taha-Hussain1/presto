@@ -3,6 +3,7 @@ import axios from 'axios';
 import { BrowserRouter, Navigate, useLocation, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import './App.css'
 
+import LandingPage from './page/LandingPage';
 import Register from './page/Register';
 import Login from './page/Login';
 import Dashboard from './page/Dashboard';
@@ -36,7 +37,7 @@ function App() {
     }  }, [token]);
 
 	React.useEffect(() => {
-		if (!token && !(['/login', '/register'].includes(location.pathname))) navigate('/login');
+		if (!token && !(['/', '/login', '/register'].includes(location.pathname))) navigate('/');
     if (token && ['/login', '/register'].includes(location.pathname)) navigate('/dashboard');
 	}, [token, location.pathname])
 
@@ -47,7 +48,7 @@ function App() {
         <Nav token={token} setToken={setToken} setStore={setStore} />
 			</div>
 			<Routes>
-				<Route path="/" element={<Navigate to="/register" />} />
+				<Route path="/" element={<LandingPage />} />
 				<Route path="/dashboard" element={<Dashboard token={token} store={store} setStore={setStore} />} />
 				<Route path="/presentation/:presentationid" element={<Presentation token={token} store={store} setStore={setStore} />} />
 				<Route path="/register" element={<Register token={setToken} handleSuccess={handleNewToken} />} />
