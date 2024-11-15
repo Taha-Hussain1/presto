@@ -225,20 +225,31 @@ const Presentation = function ({ token, store, setStore }) {
   )
   return (
     <div className="flex flex-col h-screen">
-      <div className="flex flex-col items-center w-full pt-5">
-        <div className="flex items-center justify-center w-full py-5 border-b border-gray-300">
-          <h2 className="text-2xl font-bold text-gray-800">{presentation.name}</h2>
+      <div className="flex items-center justify-between w-full py-5 border-b border-gray-300 px-4 bg-blue-200">
+        {/* Left Section: Back and Delete Buttons */}
+        <div className="flex items-center space-x-4">
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleBack}
+          >
+            Back
+          </Button>
+          <Button
+            variant="contained"
+            color="secondary"
+            onClick={handleOpenDeleteDialog}
+          >
+            Delete Presentation
+          </Button>
+        </div>
+        <h2 className="text-2xl font-bold text-gray-800 text-center flex-grow">
+          {presentation.name}
           <IconButton onClick={handleOpenEditModal} className="ml-2">
             <EditIcon />
           </IconButton>
-          <Button variant="contained" color="primary" onClick={handleBack}>
-            Back
-          </Button>
-
-          <Button variant="outlined" color="secondary" onClick={handleOpenDeleteDialog}>
-            Delete Presentation
-          </Button>
-
+        </h2>
+      </div>
           <DeletePresentationModal
             open={isDeleteModalOpen}
             onClose={handleCloseDeleteDialog}
@@ -251,8 +262,6 @@ const Presentation = function ({ token, store, setStore }) {
             initialTitle={presentation.name}
             initialThumbnail={presentation.thumbnail}
           />
-        </div>
-      </div>
 
       <div className="flex flex-1 overflow-hidden bg-gray-100">
         {/* Side Bar */}

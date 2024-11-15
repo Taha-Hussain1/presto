@@ -32,10 +32,50 @@ const PresentationSideBar = ( { setIsTextBoxModalOpen, setTextBoxProps, setEditi
     
     <div className="bg-gray-800 w-1/5 h-screen text-white flex flex-col p-4 space-y-4">
       <h2 className="text-2xl font-bold mb-4">Menu</h2>
-      <Button variant="outlined" onClick={handleOpenAddTextBoxModal}>Add Text Box</Button>
-      <Button variant="outlined" onClick={handleOpenImageModal}>Add Image</Button>
-      <Button variant="outlined" onClick={handleOpenVideoModal}>Add Video</Button>
-      <Button variant="outlined" onClick={handleOpenCodeBlockModal}>Add Code Block</Button>
+      <Button variant="outlined" onClick={handleOpenAddTextBoxModal}   
+        sx={{
+          color: 'white', 
+          borderColor: 'white', 
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)', 
+            borderColor: 'white', 
+          },
+        }}>
+        Add Text Box
+      </Button>
+      <Button variant="outlined" onClick={handleOpenImageModal}
+        sx={{
+          color: 'white', 
+          borderColor: 'white', 
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)', 
+            borderColor: 'white', 
+          },
+        }}>
+        Add Image
+      </Button>
+      <Button variant="outlined" onClick={handleOpenVideoModal}
+        sx={{
+          color: 'white', 
+          borderColor: 'white', 
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)', 
+            borderColor: 'white', 
+          },
+        }}>
+        Add Video
+      </Button>
+      <Button variant="outlined" onClick={handleOpenCodeBlockModal}
+        sx={{
+          color: 'white', 
+          borderColor: 'white', 
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)', 
+            borderColor: 'white', 
+          },
+        }}>
+        Add Code Block
+      </Button>
     </div>    
   )
 }
