@@ -8,7 +8,7 @@ function Login({ token, handleSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false); 
-
+  const [errorMessage, setErrorMessage] = useState(''); 
 
   const login = (e) => {
     e.preventDefault();
@@ -22,7 +22,7 @@ function Login({ token, handleSuccess }) {
       setLoading(false);
     })
     .catch(function (error) {
-      alert(error.response.data.error);
+      setErrorMessage(error.response.data.error); 
       setLoading(false);
     });
   }
@@ -55,6 +55,9 @@ function Login({ token, handleSuccess }) {
             {loading ? 'Logging in...' : 'Login'}
           </AuthButton>
         </form>
+        {errorMessage && (
+        <p className="text-red-500 text-sm mt-4">{errorMessage}</p> // Display error message
+        )}
       </AuthContainer>
   );
 }

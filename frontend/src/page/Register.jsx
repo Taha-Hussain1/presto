@@ -8,9 +8,11 @@ function Register({ token, handleSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [errorMessage, setErrorMessage] = useState(''); 
 
-  const register = () => {
-    console.log(email, password, name);
+
+  const register = (event) => {
+    event.preventDefault(); 
     axios.post('http://localhost:5005/admin/auth/register', {
       email: email,
       password: password,
@@ -20,7 +22,7 @@ function Register({ token, handleSuccess }) {
       handleSuccess(response.data.token);
     })
     .catch(function (error) {
-      alert(error.response.data.error);
+      setErrorMessage(error.response.data.error); 
     });
   }
   return (
@@ -61,35 +63,10 @@ function Register({ token, handleSuccess }) {
           Register
         </AuthButton>
       </form>
+      {errorMessage && (
+        <p className="text-red-500 text-sm mt-4">{errorMessage}</p> 
+      )}
     </AuthContainer>
-);
-
-  return (
-    <>
-      <h2>Register</h2>
-      Email:
-      <input
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-      />
-      <br />
-      Password:
-      <input
-        type="text"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-      />
-      <br />
-      Name:
-      <input
-        type="text"
-        value={name}
-        onChange={e => setName(e.target.value)}
-      />
-      <br />
-      <button onClick={register}>Register</button>
-    </>
   );
 }
 
