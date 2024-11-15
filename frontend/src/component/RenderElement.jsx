@@ -1,4 +1,4 @@
-import { React, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
@@ -274,7 +274,7 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
         </Rnd>
       );
     }
-    
+
     default:
       return null;
     }
@@ -283,4 +283,4 @@ const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, sl
   return renderContent();
 };
 
-export default React.memo(RenderElement);
+export default RenderElement;
