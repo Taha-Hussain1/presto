@@ -2,8 +2,8 @@ import React, { useRef, useEffect } from 'react';
 import { Button, TextField } from '@mui/material';
 import RenderElement from './RenderElement';
 
-function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, 
-                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement,
+function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, handleDeleteSlide, handleAddSlide, reallySetStore,
+                        setIsTextBoxModalOpen, setTextBoxProps, setEditingIndex, handleDeleteElement, handleSaveElement,
                         setIsImageModalOpen, setImageProps, setEditingImageIndex, setIsVideoModalOpen, setVideoProps, setEditingVideoIndex,
                         setIsCodeBlockModalOpen, setCodeBlockProps, setEditingCodeBlockIndex }) {
 
@@ -128,7 +128,7 @@ function CurrentSlide({ presentation, currentSlideIndex, setCurrentSlideIndex, h
             index={index}
             onEdit={handleEditModal}
             onDelete={handleDeleteElement}
-            onPositionChange={onPositionChange}
+            handleSaveElement={handleSaveElement}
             slideRef={slideRef}
           />
         ))}

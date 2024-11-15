@@ -3,7 +3,7 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { solarizedlight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import hljs from 'highlight.js';
 
-const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange, slideRef }) => {
+const RenderElement = ({ element, index, onEdit, onDelete, handleSaveElement, slideRef }) => {
   const [selected, setSelected] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: element.x, y: element.y });
@@ -74,7 +74,13 @@ const RenderElement = ({ element, index, onEdit, onDelete, onPositionChange, sli
   const handleMouseUp = () => {
     if (isDragging) {
       setIsDragging(false);
-      onPositionChange(index, { x: position.x, y: position.y });
+      const updatedElement = {
+        ...element,
+        x: position.x,
+        y: position.y,
+      };
+      console.log(updatedElement);
+      handleSaveElement(updatedElement);
     }
   };
 
